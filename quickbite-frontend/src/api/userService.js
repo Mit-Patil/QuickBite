@@ -20,6 +20,9 @@ export function getMe() {
   return userClient.get('/api/users/me');
 }
 
+export const getAdminNames = (ids) =>
+  userClient.get('/api/users/admin/names', { params: { ids: ids.join(',') } });
+
 export function updateCustomerProfile(data){
   return userClient.put('/api/users/me/customer', data);
 }

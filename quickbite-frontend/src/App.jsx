@@ -30,6 +30,7 @@ import AdminLayout from './pages/admin/AdminLayout';
 import RiderHistoryPage from './pages/admin/RiderHistoryPage';
 import Unauthorized from './pages/Unauthorized';
 import NotFound from './pages/NotFound';
+import DashboardPage from './pages/admin/DashboardPage';
 
 function App() {
   return (
@@ -53,7 +54,8 @@ function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to="rider-history" replace />} />
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<DashboardPage />} />
         <Route path="rider-history" element={<RiderHistoryPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>

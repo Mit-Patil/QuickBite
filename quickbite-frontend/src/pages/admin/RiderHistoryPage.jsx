@@ -4,6 +4,7 @@ import Select from '../../components/Select';
 import ErrorMessage from '../../components/ErrorMessage';
 import { getAdminPartners, getAdminDeliveryHistory } from '../../api/deliveryService';
 import { shortPartnerId } from '../../utils/format';
+import useUserNames from '../../hooks/useUserNames';
 
 const ALL_RIDERS = '';
 
@@ -11,6 +12,7 @@ function RiderHistoryPage() {
   const [partners, setPartners] = useState([]);
   const [partnerId, setPartnerId] = useState(ALL_RIDERS);
   const [error, setError] = useState('');
+  const names = useUserNames(partners.map((p) => p.partnerId));
 
   useEffect(() => {
     getAdminPartners()
@@ -22,7 +24,7 @@ function RiderHistoryPage() {
     { value: ALL_RIDERS, label: 'All riders' },
     ...partners.map((p) => ({
       value: p.partnerId,
-      label: `${shortPartnerId(p.partnerId)} · ${p.deliveries} deliveries`,
+      label: `${names[p.partnerId] ?? shortPartnerId(p.partnerId)} · ${p.deliveries} deliveries`,
     })),
   ];
 

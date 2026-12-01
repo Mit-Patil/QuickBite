@@ -1,6 +1,7 @@
 import AppShell from '../../components/AppShell';
 
 const LINKS = [
+  { to: '/admin/dashboard', label: 'Dashboard', icon: '📊' },
   { to: '/admin/rider-history', label: 'Rider history', icon: '🏍️' },
 ];
 

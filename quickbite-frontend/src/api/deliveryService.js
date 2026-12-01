@@ -36,3 +36,6 @@ export const getDeliveryHistory = ({ month, page, size, status }) =>
 
 export const getAdminDeliveryHistory = ({ partnerId, month, page, size, status }) =>
   deliveryClient.get('/api/delivery/admin/history', { params: { partnerId, month, page, size, status } });
+
+export const getAdminStats = (month) =>
+  deliveryClient.get('/api/delivery/admin/stats', { params: { month } });

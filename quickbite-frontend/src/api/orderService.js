@@ -52,3 +52,6 @@ export function getTrackingInfo(orderId) {
 export function getRouteInfo(orderId) {
   return orderClient.get(`/api/orders/${orderId}/route`);
 }
+
+export const getAdminOrderStats = (month) =>
+  orderClient.get('/api/admin/orders/stats', { params: { month } });
