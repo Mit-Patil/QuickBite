@@ -38,6 +38,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService {
@@ -426,6 +427,14 @@ public class UserService {
         if (pincode == null || !PINCODE_PATTERN.matcher(pincode).matches()) {
             throw new IllegalArgumentException("Pincode must be a valid 6-digit number");
         }
+    }
+    
+    public Map<UUID, String> getNames(List<UUID> ids) {
+        if (ids.size() > 100) {
+            throw new IllegalArgumentException("At most 100 ids per request");
+        }
+        return userRepository.findByIdIn(ids).stream()
+                .collect(Collectors.toMap(User::getId, User::getFullName));
     }
     
     @Transactional

@@ -19,6 +19,7 @@ import com.quickbite.user_service.dto.UserResponse;
 import com.quickbite.user_service.service.UserService;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -104,6 +105,12 @@ public class UserController {
     @GetMapping("/me/addresses")
     public ResponseEntity<List<AddressResponse>> getAddresses(){
         return ResponseEntity.ok(userService.getAddresses(getCurrentUserId()));
+    }
+    
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/admin/names")
+    public ResponseEntity<Map<UUID, String>> getNames(@RequestParam List<UUID> ids) {
+        return ResponseEntity.ok(userService.getNames(ids));
     }
     
     @DeleteMapping("/me/addresses/{addressId}")
