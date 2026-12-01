@@ -1803,3 +1803,33 @@ The design pass (1 to 3 days of copy and paste), then the admin dashboard, Docke
 
 ### Interview line
 "To make live tracking look like a real delivery app I draw the road route from a routing service and make the simulator follow the same path, with a shared request cache and a straight-line fallback, and I traced a stubborn dashed-line bug to Leaflet merging style updates on a reused layer."
+
+## Session 68 — 28 Nov–1 Dec 2026: Admin dashboard (names lookup, delivery stats, order stats, dashboard page)
+
+### Goal
+Give the admin an overview of the platform (orders, peak hours, riders online, top riders with names), built so each service only answers about its own data.
+
+### What was built / changed
+- user-service: admin-only GET /api/users/admin/names?ids= (findByIdIn, getNames, at most 100 ids) returns only id to full name; the rider dropdown now shows names.
+- delivery-matching-service: GET /api/delivery/admin/stats?month= with KPIs from the same summarizeMonth query the history uses, riders online and busy by hour from partner_snapshots (all 24 hours, zero-filled), the top 5 riders, and "online now" hidden when the latest snapshot is older than 3 minutes. Month parsing moved to utils/month.js and is shared with the history service.
+- restaurant-order-service: AdminController at /api/admin (class-level ADMIN) with GET /api/admin/orders/stats?month= (placed, delivered, cancelled, payment failed, cancel rate, revenue and average of delivered orders, orders per hour and per day zero-filled, top restaurants) through AdminStatsService and native count queries.
+- quickbite-frontend: StatCard, BarChart and LineChart (plain div and SVG, no chart library), useUserNames, useAdminStats (both services with allSettled, last good data kept on a failed refresh, 60 s refresh) and DashboardPage at /admin/dashboard with the shared Input for the month, an admin index redirect and a Dashboard link.
+
+### Bugs found by testing and fixes
+- The rider history page crashed ("partners is not defined") because the names hook call was outside the component; moved inside, after the state.
+
+### Verified
+- Names lookup (PowerShell): admin gets names, an unknown id is skipped, customer, rider and no token 403, a malformed id 400.
+- Delivery stats: November 32 delivered, 10 cancelled, 6 declined, earning 744; October equals the history page (16, 11, 408); riders online by hour equals a SQL check; history unchanged after the refactor; rider and customer 403, no token 401, bad month 400.
+- Order stats: November placed 66, delivered 32 (equal to the delivery service), cancelled 34, rate 51.5, revenue 3526.50, average 110.20; the hour, day and restaurant buckets each add up to placed; October placed 144; owner, customer and no token 403, bad month 400.
+- Dashboard UI: November and October match the APIs; with the delivery service stopped the order half shows with an error and Refresh brings the delivery half back after a restart; a customer gets Not allowed; rider names show in the dropdown.
+
+### Known limitations
+- orders.placed_at has no time zone and is written in the JVM's local time, so the hour chart is right only while the JVM runs in India time (Docker needs TZ Asia/Kolkata). October delivered orders differ between services (31 and 16) because early orders were completed before the delivery service existed.
+- The error text does not say which service failed, the charts have no axes beyond labels and no styling, and the Riders, Restaurants and Users admin pages are not built. Earlier limitations from Sessions 46-67 still apply.
+
+### Next
+Docker Compose (Redis append-only file and a named volume, TZ, graceful shutdown), the design pass, the README with the demo script, and optionally the admin management pages.
+
+### Interview line
+"Each service only answers about its own data and the browser combines them, and I checked every number against SQL and across services, for example delivered orders equal in the order and delivery services."
