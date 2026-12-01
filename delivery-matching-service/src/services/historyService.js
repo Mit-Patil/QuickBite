@@ -1,7 +1,6 @@
 const deliveryRepository = require('../repositories/deliveryRepository');
 const { ValidationError } = require('../errors/AppError');
-
-const MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
+const { parseMonth } = require('../utils/month');
 const MAX_PAGE_SIZE = 50;
 
 const STATUS_FILTERS = {
@@ -13,19 +12,9 @@ const STATUS_FILTERS = {
 
 const toNumber = (value) => (value === null || value === undefined ? null : Number(value));
 
-function currentMonthIST() {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit',
-  }).formatToParts(new Date());
-  const year = parts.find((p) => p.type === 'year').value;
-  const month = parts.find((p) => p.type === 'month').value;
-  return `${year}-${month}`;
-}
 
 function parseQuery({ month, page, size, status }) {
-  const monthText = month || currentMonthIST();
-  const match = MONTH_PATTERN.exec(monthText);
-  if (!match) throw new ValidationError('month must look like 2026-10');
+  const { monthText, range } = parseMonth(month);
 
   const statusKey = status === undefined ? 'DELIVERED' : String(status).toUpperCase();
   if (!Object.hasOwn(STATUS_FILTERS, statusKey)) {
@@ -41,16 +30,7 @@ function parseQuery({ month, page, size, status }) {
     throw new ValidationError(`size must be between 1 and ${MAX_PAGE_SIZE}`);
   }
 
-  const year = Number(match[1]);
-  const monthNumber = Number(match[2]);
-  const next = monthNumber === 12
-    ? { year: year + 1, month: 1 }
-    : { year, month: monthNumber + 1 };
-
-  return {
-    monthText, statusKey, pageNumber, pageSize,
-    range: { startYear: year, startMonth: monthNumber, endYear: next.year, endMonth: next.month },
-  };
+  return { monthText, statusKey, pageNumber, pageSize, range };
 }
 
 async function getHistory(partnerId, query) {

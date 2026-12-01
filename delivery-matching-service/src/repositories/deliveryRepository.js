@@ -167,4 +167,49 @@ async function isActiveFor(orderId, partnerId) {
   return rows.length > 0;
 }
 
-module.exports = { createAssigned, markPickedUp, markDelivered, markCancelled, advanceOrderStatus, findCurrentForPartner, summarizeMonth, findMonth, acceptanceStats, listPartnersWithDeliveries, recordOutcome, isActiveFor };
+async function onlineByHour(range) {
+  const { rows } = await pool.query(
+    `SELECT h.hour,
+            COALESCE(ROUND(AVG(s.online)::numeric, 1), 0) AS avg_online,
+            COALESCE(ROUND(AVG(s.busy)::numeric, 1), 0) AS avg_busy
+     FROM generate_series(0, 23) AS h(hour)
+     LEFT JOIN partner_snapshots s
+       ON EXTRACT(HOUR FROM s.taken_at AT TIME ZONE 'Asia/Kolkata') = h.hour
+      AND s.taken_at >= make_timestamptz($1::int, $2::int, 1, 0, 0, 0, 'Asia/Kolkata')
+      AND s.taken_at <  make_timestamptz($3::int, $4::int, 1, 0, 0, 0, 'Asia/Kolkata')
+     GROUP BY h.hour
+     ORDER BY h.hour`,
+    [range.startYear, range.startMonth, range.endYear, range.endMonth]
+  );
+  return rows;
+}
+
+async function topPartners(range, limit) {
+  const { rows } = await pool.query(
+    `SELECT d.partner_id,
+            COUNT(*) AS deliveries,
+            COALESCE(SUM(d.earning), 0) AS total_earning,
+            AVG(EXTRACT(EPOCH FROM (d.delivered_at - d.picked_up_at)) / 60) AS avg_minutes
+     FROM deliveries d
+     WHERE d.status = 'DELIVERED'
+       AND d.delivered_at >= make_timestamptz($1::int, $2::int, 1, 0, 0, 0, 'Asia/Kolkata')
+       AND d.delivered_at <  make_timestamptz($3::int, $4::int, 1, 0, 0, 0, 'Asia/Kolkata')
+     GROUP BY d.partner_id
+     ORDER BY deliveries DESC, total_earning DESC
+     LIMIT $5`,
+    [range.startYear, range.startMonth, range.endYear, range.endMonth, limit]
+  );
+  return rows;
+}
+
+async function latestSnapshot() {
+  const { rows } = await pool.query(
+    `SELECT online, busy, taken_at FROM partner_snapshots ORDER BY taken_at DESC LIMIT 1`
+  );
+  return rows[0] || null;
+}
+
+module.exports = { createAssigned, markPickedUp, markDelivered,
+   markCancelled, advanceOrderStatus, findCurrentForPartner, summarizeMonth,
+   findMonth, acceptanceStats, listPartnersWithDeliveries, recordOutcome,
+    isActiveFor, onlineByHour, topPartners, latestSnapshot };
