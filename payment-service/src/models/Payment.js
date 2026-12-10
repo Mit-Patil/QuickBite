@@ -24,6 +24,9 @@ const paymentSchema = new mongoose.Schema({
         enum: ['CARD', 'UPI', 'COD', 'WALLET'],
         required: true
     },
+    methodLabel: {
+        type: String
+    },
     status: {
         type: String,
         enum: ['PENDING', 'SUCCESS', 'FAILED', 'REFUNDED'],

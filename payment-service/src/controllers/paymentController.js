@@ -1,24 +1,32 @@
 const Payment = require('../models/Payment');
 const { publish } = require('../kafka/paymentEventPublisher');
+const mongoose = require('mongoose');
+const PaymentMethod = require('../models/PaymentMethod');
 
-function simulateCharge(method, amount){
-    if(method == 'COD'){
-        return {status : 'SUCCESS', transactionRef: `cod_${Date.now()}`, failureReason: null};
+const FAILURE_REASONS = {
+    DECLINED: 'Payment declined by the bank',
+    INSUFFICIENT_FUNDS: 'Insufficient funds',
+};
+
+function chargeFor(outcome, refPrefix) {
+    if (outcome === 'SUCCESS') {
+        return { status: 'SUCCESS', transactionRef: `${refPrefix}_${Date.now()}`, failureReason: null };
     }
+    return { status: 'FAILED', transactionRef: null, failureReason: FAILURE_REASONS[outcome] ?? 'Payment declined' };
+}
 
-    const success = Math.random() > 0.1;
-
-
-    return{
-        status: success ? 'SUCCESS' : 'FAILED',
-        transactionRef: success ? `sim_txn_${Date.now()}` : null,
-        failureReason: success ? null : 'Simulated Gateway Decline'
-    };
+function claimPaymentMethod(paymentMethodId, customerId, type) {
+    if (!paymentMethodId || !mongoose.isValidObjectId(paymentMethodId)) return null;
+    return PaymentMethod.findOneAndUpdate(
+        { _id: paymentMethodId, customerId, type, used: false, expiresAt: { $gt: new Date() } },
+        { used: true },
+        { new: true }
+    );
 }
 
 async function createPayment(req, res, next){
     try {
-        const {orderId, restaurantId, amount, method, idempotencyKey} = req.body;
+        const {orderId, restaurantId, amount, method, idempotencyKey, paymentMethodId} = req.body;
         const customerId = req.userId;
 
         if(!idempotencyKey){
@@ -32,7 +40,19 @@ async function createPayment(req, res, next){
         }
 
 
-        const chargeResult = simulateCharge(method, amount);
+        let chargeResult;
+        let methodLabel = null;
+
+        if (method === 'COD') {
+            chargeResult = chargeFor('SUCCESS', 'cod');
+        } else {
+            const claimed = await claimPaymentMethod(paymentMethodId, customerId, method);
+            if (!claimed) {
+                return res.status(400).json({ error: 'Payment details are missing or expired, please enter them again' });
+            }
+            chargeResult = chargeFor(claimed.outcome, 'sim_txn');
+            methodLabel = claimed.label;
+        }
 
         const payment = await Payment.create({
             orderId,
