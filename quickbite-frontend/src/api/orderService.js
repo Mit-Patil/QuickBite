@@ -55,3 +55,6 @@ export function getRouteInfo(orderId) {
 
 export const getAdminOrderStats = (month) =>
   orderClient.get('/api/admin/orders/stats', { params: { month } });
+
+export const getAdminRestaurants = ({ q, page, size }) =>
+  orderClient.get('/api/admin/restaurants', { params: { q: q || undefined, page, size } });

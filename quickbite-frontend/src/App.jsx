@@ -31,6 +31,8 @@ import RiderHistoryPage from './pages/admin/RiderHistoryPage';
 import Unauthorized from './pages/Unauthorized';
 import NotFound from './pages/NotFound';
 import DashboardPage from './pages/admin/DashboardPage';
+import UsersPage from './pages/admin/UsersPage';
+import RestaurantsPage from './pages/admin/RestaurantsPage';
 
 function App() {
   return (
@@ -57,6 +59,8 @@ function App() {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="rider-history" element={<RiderHistoryPage />} />
+        <Route path="users" element={<UsersPage />} />
+        <Route path="restaurants" element={<RestaurantsPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
 

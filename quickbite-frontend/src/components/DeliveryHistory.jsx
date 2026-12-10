@@ -6,6 +6,7 @@ import Input from './Input';
 import Notice from './Notice';
 import ErrorMessage from './ErrorMessage';
 import Pagination from './Pagination';
+import Tabs from './Tabs';
 
 const TABS = [
   { key: 'DELIVERED', label: 'Delivered', count: (s) => s.deliveries, empty: 'No deliveries in this month.' },
@@ -40,20 +41,15 @@ function DeliveryHistory({ title = 'Delivery history', fetchHistory, pageSize })
         onChange={(e) => e.target.value && setMonth(e.target.value)}
       />
 
-      <div role="tablist" aria-label="Filter">
-        {TABS.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            role="tab"
-            aria-selected={tab.key === status}
-            disabled={tab.key === status}
-            onClick={() => setStatus(tab.key)}
-          >
-            {tab.label}{summary ? ` (${tab.count(summary)})` : ''}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        tabs={TABS.map((tab) => ({
+          key: tab.key,
+          label: `${tab.label}${summary ? ` (${tab.count(summary)})` : ''}`,
+        }))}
+        active={status}
+        onChange={setStatus}
+        ariaLabel="Filter"
+      />
 
       <ErrorMessage message={error} />
 

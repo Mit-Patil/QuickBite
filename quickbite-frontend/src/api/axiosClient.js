@@ -17,7 +17,9 @@ function createApiClient(baseURL){
         (error)=>{
             const data = error.response?.data;
 
-            let message = 'Something went wrong.Please Try again.';
+            let message = error.response
+            ? 'Something went wrong.Please Try again.'
+            : 'Cannot reach the server. Please try again in a moment.';
 
             if(typeof data === 'string'){
                 message = data;

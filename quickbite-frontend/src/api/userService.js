@@ -39,3 +39,8 @@ export function updateDeliveryPartnerProfile(data) {
 export function updateDeliveryPartnerLocation(data) {
   return userClient.put('/api/users/me/delivery-partner/location', data);
 }
+
+export const getAdminUsers = ({ role, q, page, size }) =>
+  userClient.get('/api/users/admin/users', {
+    params: { role: role || undefined, q: q || undefined, page, size },
+  });

@@ -10,6 +10,8 @@ import ErrorMessage from '../../components/ErrorMessage';
 import Notice from '../../components/Notice';
 import styles from './CheckoutPage.module.css';
 import useDeliveryQuote from '../../hooks/useDeliveryQuote';
+import PaymentForm from '../../components/PaymentForm';
+import usePaymentDetails from '../../hooks/usePaymentDetails';
 
 function amountLabel(quoting, amount) {
   if (quoting) return 'Calculating...';
@@ -29,6 +31,7 @@ function CheckoutPage() {
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('COD');
+  const payment = usePaymentDetails(paymentMethod);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [placing, setPlacing] = useState(false);
@@ -73,9 +76,11 @@ function CheckoutPage() {
     }
     setPlacing(true);
     try {
+      const paymentMethodId = await payment.tokenize();
       const response = await placeOrder({
         deliveryAddressId: selectedAddressId,
         paymentMethod,
+        paymentMethodId,
       });
       navigate(`/customer/orders/${response.data.id}`, { state: { justPlaced: true } });
     } catch (err) {
@@ -173,7 +178,16 @@ function CheckoutPage() {
                 { value: 'WALLET', label: 'Wallet' },
               ]}
             />
-            <p className={styles.hint}>{PAYMENT_HINTS[paymentMethod]}</p>
+            {paymentMethod === 'COD' ? (
+                <p className={styles.hint}>{PAYMENT_HINTS.COD}</p>
+              ) : (
+                <PaymentForm
+                  method={paymentMethod}
+                  fields={payment.fields}
+                  errors={payment.errors}
+                  onFieldChange={payment.setField}
+                />
+              )}
           </section>
         </div>
 
