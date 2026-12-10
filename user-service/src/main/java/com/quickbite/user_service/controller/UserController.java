@@ -7,6 +7,7 @@ import com.quickbite.user_service.dto.CustomerProfileResponse;
 import com.quickbite.user_service.dto.DeliveryPartnerProfileResponse;
 import com.quickbite.user_service.dto.LoginRequest;
 import com.quickbite.user_service.dto.LoginResponse;
+import com.quickbite.user_service.dto.PageResponse;
 import com.quickbite.user_service.dto.RegisterDeliveryPartnerRequest;
 import com.quickbite.user_service.dto.RegisterRequest;
 import com.quickbite.user_service.dto.RegisterRestaurantOwnerRequest;
@@ -111,6 +112,16 @@ public class UserController {
     @GetMapping("/admin/names")
     public ResponseEntity<Map<UUID, String>> getNames(@RequestParam List<UUID> ids) {
         return ResponseEntity.ok(userService.getNames(ids));
+    }
+    
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/admin/users")
+    public ResponseEntity<PageResponse<UserResponse>> listUsers(
+            @RequestParam(required = false) String role,
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(userService.listUsers(role, q, page, size));
     }
     
     @DeleteMapping("/me/addresses/{addressId}")

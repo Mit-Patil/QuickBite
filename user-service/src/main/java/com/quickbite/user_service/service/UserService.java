@@ -9,6 +9,7 @@ import com.quickbite.user_service.dto.CustomerProfileResponse;
 import com.quickbite.user_service.dto.DeliveryPartnerProfileResponse;
 import com.quickbite.user_service.dto.LoginRequest;
 import com.quickbite.user_service.dto.LoginResponse;
+import com.quickbite.user_service.dto.PageResponse;
 import com.quickbite.user_service.dto.RegisterDeliveryPartnerRequest;
 import com.quickbite.user_service.dto.RegisterRequest;
 import com.quickbite.user_service.dto.RegisterRestaurantOwnerRequest;
@@ -39,6 +40,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 @Service
 public class UserService {
@@ -435,6 +440,33 @@ public class UserService {
         }
         return userRepository.findByIdIn(ids).stream()
                 .collect(Collectors.toMap(User::getId, User::getFullName));
+    }
+    
+    public PageResponse<UserResponse> listUsers(String role, String q, int page, int size) {
+        User.Role roleFilter = null;
+        if (role != null && !role.isBlank()) {
+            try {
+                roleFilter = User.Role.valueOf(role.trim().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Invalid role");
+            }
+        }
+
+        String term = (q == null) ? "" : q.trim();
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 50);
+
+        Pageable pageable = PageRequest.of(safePage, safeSize,
+                Sort.by("createdAt").descending().and(Sort.by("id")));
+
+        Page<User> result = userRepository.search(roleFilter, term, pageable);
+
+        return new PageResponse<>(
+                result.getContent().stream().map(this::toResponse).toList(),
+                result.getNumber(),
+                result.getSize(),
+                result.getTotalElements(),
+                result.getTotalPages());
     }
     
     @Transactional
