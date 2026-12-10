@@ -8,6 +8,7 @@ public class PaymentRequest {
     private String orderId;
     private String restaurantId;
     private BigDecimal amount;
+    private String paymentMethodId;
     private String method;
     private String idempotencyKey;
 }

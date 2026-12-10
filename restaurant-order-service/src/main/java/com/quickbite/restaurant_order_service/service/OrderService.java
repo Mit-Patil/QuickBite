@@ -23,6 +23,7 @@ import com.quickbite.restaurant_order_service.util.DeliveryFeePolicy;
 import com.quickbite.restaurant_order_service.util.GeoUtils;
 import java.util.EnumSet;
 import java.util.Set;
+import com.quickbite.restaurant_order_service.exception.PaymentDeclinedException;
 
 @Service
 @RequiredArgsConstructor
@@ -50,10 +51,15 @@ public class OrderService {
     @Value("${internal.service-secret}")
     private String internalServiceSecret;
     
-    @Transactional
+    @Transactional(noRollbackFor = PaymentDeclinedException.class)
     public OrderResponse placeOrder(UUID customerId,String authToken, PlaceOrderRequest request) {
         Cart cart = cartRepository.findByCustomerId(customerId)
                 .orElseThrow(() -> new IllegalArgumentException("Cart is empty"));
+        
+        if (!"COD".equalsIgnoreCase(request.getPaymentMethod())
+                && (request.getPaymentMethodId() == null || request.getPaymentMethodId().isBlank())) {
+            throw new IllegalArgumentException("Payment details are required for online payment");
+        }
         
         if(cart.isProcessing()){
             throw new IllegalStateException("Your order is already being processed, please wait");
@@ -169,6 +175,7 @@ public class OrderService {
         paymentRequest.setRestaurantId(order.getRestaurant().getId().toString());
         paymentRequest.setAmount(totalAmount);
         paymentRequest.setMethod(request.getPaymentMethod());
+        paymentRequest.setPaymentMethodId(request.getPaymentMethodId());
         paymentRequest.setIdempotencyKey(idempotencyKey);
         
         PaymentResponse paymentResponse;
@@ -265,9 +272,9 @@ public class OrderService {
                 .occurredAt(java.time.Instant.now())
                 .build());
                 
-                throw new IllegalStateException("Payment failed: " + paymentResponse.getFailureReason());
-            }
-
+                throw new PaymentDeclinedException("Payment failed: " + paymentResponse.getFailureReason());
+        }
+        
             return toResponse(order);
     }
     
@@ -306,7 +313,7 @@ public class OrderService {
     }
 
     public List<OrderResponse> getMyOrders(UUID customerId) {
-        return orderRepository.findByCustomerIdOrderByPlacedAtDesc(customerId)
+        return orderRepository.findByCustomerIdAndStatusNotOrderByPlacedAtDesc(customerId, OrderStatus.PAYMENT_FAILED)
                 .stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
@@ -357,7 +364,7 @@ public class OrderService {
             throw new IllegalArgumentException("You do not own this restaurant");
         }
         
-        return orderRepository.findByRestaurantIdOrderByPlacedAtDesc(restaurantId)
+        return orderRepository.findByRestaurantIdAndStatusNotOrderByPlacedAtDesc(restaurantId, OrderStatus.PAYMENT_FAILED)
                 .stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());

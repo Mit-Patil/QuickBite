@@ -10,6 +10,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import java.math.BigDecimal;
+import java.util.Collection;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -48,4 +49,21 @@ List<DayCount> ordersByDay(@Param("start") LocalDateTime start, @Param("end") Lo
         + "GROUP BY r.id, r.name ORDER BY orders DESC LIMIT :limit", nativeQuery = true)
 List<RestaurantCount> topRestaurants(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end,
                                      @Param("limit") int limit);
+
+interface RestaurantStatusCount {
+    UUID getRestaurantId();
+    Order.OrderStatus getStatus();
+    long getOrders();
+}
+
+@Query("""
+        select o.restaurant.id as restaurantId, o.status as status, count(o) as orders
+        from com.quickbite.restaurant_order_service.entity.Order o
+        where o.restaurant.id in :ids
+        group by o.restaurant.id, o.status
+        """)
+List<RestaurantStatusCount> countByRestaurantAndStatus(@Param("ids") Collection<UUID> ids);
+
+List<Order> findByRestaurantIdAndStatusNotOrderByPlacedAtDesc(UUID restaurantId, OrderStatus status);
+List<Order> findByCustomerIdAndStatusNotOrderByPlacedAtDesc(UUID customerId, OrderStatus status);
 }

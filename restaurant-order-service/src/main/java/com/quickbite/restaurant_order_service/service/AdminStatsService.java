@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminStatsService {
 
     private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
-    private static final Set<String> NOT_PLACED = Set.of("PENDING", "PAYMENT_PROCESSING", "PAYMENT_FAILED");
+    static final Set<String> NOT_PLACED = Set.of("PENDING", "PAYMENT_PROCESSING", "PAYMENT_FAILED");
     private static final int TOP_RESTAURANTS = 5;
 
     private final OrderRepository orderRepository;

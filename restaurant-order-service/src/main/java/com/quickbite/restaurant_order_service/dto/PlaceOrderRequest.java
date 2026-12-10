@@ -10,6 +10,7 @@ public class PlaceOrderRequest {
     @NotNull(message = "Delivery address is required")
     private UUID deliveryAddressId;
     
+    private String paymentMethodId;
     @NotBlank(message = "Payment method is required")
     private String paymentMethod;
 }
