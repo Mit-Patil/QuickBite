@@ -1833,3 +1833,43 @@ Docker Compose (Redis append-only file and a named volume, TZ, graceful shutdown
 
 ### Interview line
 "Each service only answers about its own data and the browser combines them, and I checked every number against SQL and across services, for example delivered orders equal in the order and delivery services."
+
+
+## Session 69 — 9–10 Dec 2026: Admin users and restaurants pages, fake payment gateway with a checkout form
+
+### Goal
+Finish the admin pages for the demo and replace the "simulated" card, UPI and wallet choice with a real-looking checkout form backed by a tokenised fake gateway.
+
+### What was built / changed
+- user-service: admin-only GET /api/users/admin/users?role=&q=&page=&size= (one JPQL query with optional role and search, newest first with an id tie-break, size capped at 50), and a generic PageResponse record.
+- restaurant-order-service: AdminRestaurantService and GET /api/admin/restaurants?q=&page=&size= with placed and delivered orders per restaurant from one grouped query for the whole page; placeOrder forwards an optional paymentMethodId; PaymentDeclinedException with noRollbackFor so a declined payment is saved as PAYMENT_FAILED; owner and customer lists hide those rows.
+- payment-service: POST /api/payments/methods validates card (Luhn, expiry, CVV), UPI and wallet and returns a single-use token (15 minute TTL index); only brand, last 4 digits and a label are stored; createPayment claims the token with an atomic findOneAndUpdate; results are decided by test values (4000 0000 0000 0002 declined, 4000 0000 0000 9995 insufficient funds, failure@razorpay declined) and the random 10 percent decline is gone.
+- quickbite-frontend: usePagedList, SearchForm, DataTable and Tabs (shared and reused by Users, Restaurants and the history page), UsersPage and RestaurantsPage (owner names through useUserNames), PaymentForm, usePaymentDetails, paymentValidation and paymentService, CheckoutPage creates the token and then places the order; axiosClient gives a request with no response its own message.
+
+### Bugs found by testing and fixes
+- A declined payment left no order row: placeOrder is @Transactional and threw IllegalStateException, so Spring rolled back everything including the PAYMENT_FAILED save; the dashboard count stayed 0 and the PAYMENT_FAILED event pointed at an order that did not exist. Fixed with a dedicated PaymentDeclinedException (a subclass of IllegalStateException, so the 409 handler is unchanged) and noRollbackFor; the payment-service-down path still rolls back on purpose because the real payment status is unknown.
+- The committed failed rows would have shown in the owner's and the customer's order lists; new StatusNot repository methods hide them.
+- Payment field errors looked like plain text; they now use the shared ErrorMessage.
+- With payment-service stopped, online methods showed the generic error because the token request got no response; the shared axios client now says it cannot reach the server.
+
+### Verified
+- Users API: 18 users equal to SQL, role filter, case-insensitive search, 9 pages at size 2, size and page clamped, bad role 400, customer, rider and no token 403, no password hash.
+- Restaurants API: 12 restaurants, placed and delivered equal to SQL (Cloud Restaurant 220 and 69, Full Test Restaurant 15 and 1), search and paging, customer, owner and no token 403.
+- Admin UI: both pages page, search and filter correctly, customer gets Not allowed, owner names fall back to a dash when user-service is stopped.
+- Payment API: token 201 without the outcome, bad Luhn, past expiry and short CVV 400, success, idempotent replay 200, reused token 400, decline FAILED with a reason, COD without a token.
+- Checkout UI: COD, card success, validation messages and formatting, decline then retry, UPI success, decline and invalid id, wallet; the order request carries only paymentMethodId.
+- Decline: one PAYMENT_FAILED row whose id equals the event id, stock unchanged, lists hide it, the retry succeeds; payment service stopped creates no order row, with card, UPI and wallet showing the cannot-reach message and COD showing Payment could not be processed.
+- Admin order stats: the committed declines show as paymentFailed (2 in December) and are not counted as placed.
+
+### Known limitations
+- The payment service is both gateway and merchant backend, so this is a simulation; the card goes browser to payment service over plain HTTP locally and needs HTTPS when deployed.
+- A decline publishes PAYMENT_FAILED from both the order and payment services and notification-service does not deduplicate.
+- The dashboard has no payment-failed card yet (the API returns the number).
+- The admin pages are read-only (no block, unblock, activate or deactivate), restaurant counts are all-time, and a separate Riders admin page was not built because Users has a Riders tab and rider history exists.
+- The wallet has no login step and failed attempts have no screen of their own. Earlier limitations from Sessions 46-68 still apply.
+
+### Next
+Docker Compose (Redis append-only file and a named volume, TZ Asia/Kolkata, database init scripts from the schema files, Kafka internal listener, graceful shutdown), the design pass, the README with the demo script, then deployment. Optional: a payment-failed card on the dashboard, deduplicating the failure event, moving usePagedHistory onto usePagedList.
+
+### Interview line
+"I built a fake gateway that works like real checkout: the browser exchanges the card for a single-use token and the order service only ever sees the token, and I fixed a bug where a declined payment rolled back its own failure record by giving declines a dedicated exception with noRollbackFor."
