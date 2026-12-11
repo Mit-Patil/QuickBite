@@ -1873,3 +1873,44 @@ Docker Compose (Redis append-only file and a named volume, TZ Asia/Kolkata, data
 
 ### Interview line
 "I built a fake gateway that works like real checkout: the browser exchanges the card for a single-use token and the order service only ever sees the token, and I fixed a bug where a declined payment rolled back its own failure record by giving declines a dedicated exception with noRollbackFor."
+
+## Session 70 — 10–11 Dec 2026: Docker Compose stack, env examples, SQL init scripts and the design pass
+
+### Goal
+Run the whole system with one command on any machine, document every setting without leaking secrets, create the databases and demo data automatically, and finish the styling of the admin and payment pages for desktop and phone.
+
+### What was built / changed
+- docker-compose.yml: infrastructure by default, the five services and the frontend under an app profile; healthchecks and service_healthy dependencies; Redis append-only file on a named volume; TZ Asia/Kolkata; required secrets fail fast with a message.
+- Dockerfiles: multi-stage Maven builds with Java 21 for the two Spring services, Node 24 images for the three Node services, a Vite build served by nginx for the frontend; every .dockerignore keeps .env out of the images.
+- Config: payment, Kafka and user service URLs in the order service read environment variables with the old values as defaults; graceful shutdown is enabled through environment variables in compose.
+- .env.example in the root and in every service, with key names and placeholder values only.
+- infra/postgres-init: schema scripts for the three databases and seed scripts for four demo accounts (pgcrypto bcrypt hashes) and a demo restaurant with four menu items.
+- Frontend design pass: Badge, Panel, StatCard, DataTable (cards on a phone), SearchForm, Tabs, Pagination and Button variants, one control-height token, styled admin pages, payment form, delivery history and a payment-failed card on the dashboard.
+
+### Bugs found by testing and fixes
+- The first init-script run failed: the orders and delivery scripts began with \connect, but the databases did not exist yet because only the users database is created by POSTGRES_DB; the CREATE DATABASE lines were put back before the \connect lines. The failure was hard to see because the test container was started with --rm and its log disappeared with it.
+- The Postgres healthcheck over the local socket can pass while the temporary init server is running, so dependent services could start before their databases existed; the check now uses TCP, which only works once initialisation has finished.
+- The payment URL in the order service was hardcoded to localhost, which would break inside a container; it is now configurable.
+- The search box and its button had different heights because each got its height from its own padding; one --control-height token now sizes every input, select and button.
+- Failed network calls all showed the generic error; a request with no response now says the server cannot be reached.
+
+### Verified
+- All services start in compose and none restarts; API smoke tests for users, order stats and delivery stats return 200; the full order run through the UI (simulator, road route, notifications) works; card success and decline; admin pages; reload on a nested route; stopping the stack takes under 5 seconds; user service logs a graceful shutdown.
+- The images contain no .env file.
+- Fresh start in a second compose project (qbfresh, new volumes): init scripts finish without errors, all four seeded logins work, the admin lists four users and one restaurant, Demo Kitchen takes an order through delivery; the original dev data came back intact afterwards.
+- Column lists of the users, orders and delivery databases built from the scripts equal the live ones.
+- Every page was checked at desktop and phone width.
+
+### Known limitations
+- CORS in the user and order services allows only http://localhost:5173; VITE_* values are fixed at build time, and the browser reaches the services through published localhost ports.
+- The Node services only forward the stop signal; they do not yet close their Kafka, Redis and database connections.
+- Kafka can log a transient topic-partition or group-coordinator error for a few seconds after start, and the Kafka client prints a negative-timeout warning once at start; both recover without action.
+- Init scripts run only on an empty volume, so a schema change needs an ALTER on running databases as well as an edit to the scripts; the seed passwords are demo values to change before a public deployment.
+- The rider simulator stalls when the rider tab is in the background because the browser throttles timers; keep the rider window visible during the demo.
+- Earlier limitations from Sessions 46-69 still apply.
+
+### Next
+Owner and customer order history with filters, a month picker, paging and a summary; deactivate or delete for restaurants and menu items; admin actions (deactivate users, suspend restaurants); then the README with the demo script, and deployment.
+
+### Interview line
+"I containerised a five-service system with one compose file, wrote init scripts that create the schemas and demo data on an empty volume, and proved it by starting a second compose project with fresh volumes while my development data stayed untouched."
