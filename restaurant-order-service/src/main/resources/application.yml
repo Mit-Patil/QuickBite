@@ -16,7 +16,7 @@ spring:
       hibernate:
         format_sql: true
   kafka:
-    bootstrap-servers: localhost:9094
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -29,6 +29,7 @@ spring:
         spring.json.trusted.packages: "com.quickbite.restaurant_order_service.dto"
         spring.json.use.type.headers: false
         spring.json.value.default.type: com.quickbite.restaurant_order_service.dto.OrderEvent
+
       
 kafka:
   topic:
@@ -54,7 +55,10 @@ order:
   accept-timeout-seconds: ${ORDER_ACCEPT_TIME:120}
 
 user-service:
-  url: http://127.0.0.1:8081
+  url: ${USER_SERVICE_URL:http://127.0.0.1:8081}
+
+payment-service:
+  url: ${PAYMENT_SERVICE_URL:http://localhost:8083}
 
 logging:
   level:

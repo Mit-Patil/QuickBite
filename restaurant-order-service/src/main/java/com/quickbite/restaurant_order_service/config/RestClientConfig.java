@@ -15,8 +15,8 @@ public class RestClientConfig {
 
     @Bean
     @Primary
-    public RestClient paymentServiceClient() {
-        return build("http://localhost:8083", 5, 10);
+    public RestClient paymentServiceClient(@Value("${payment-service.url:http://localhost:8083}") String baseUrl) {
+        return build(baseUrl, 5, 10);
     }
 
     @Bean
