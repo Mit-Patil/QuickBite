@@ -17,6 +17,7 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     transition: border-color 0.15s, box-shadow 0.15s;
+    min-height: var(--control-height);
 }
 
 .input::placeholder { color: #5b6679; }

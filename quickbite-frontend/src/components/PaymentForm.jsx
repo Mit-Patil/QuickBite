@@ -1,7 +1,8 @@
 import Input from './Input';
 import Select from './Select';
-import { formatCardNumber, formatExpiry, digitsOnly } from '../utils/paymentValidation';
 import ErrorMessage from './ErrorMessage';
+import { formatCardNumber, formatExpiry, digitsOnly } from '../utils/paymentValidation';
+import styles from './PaymentForm.module.css';
 
 const WALLETS = [
   { value: 'PAYTM', label: 'Paytm' },
@@ -10,16 +11,25 @@ const WALLETS = [
   { value: 'MOBIKWIK', label: 'MobiKwik' },
 ];
 
+function Field({ error, children }) {
+  return (
+    <div className={styles.group}>
+      {children}
+      <ErrorMessage message={error} />
+    </div>
+  );
+}
+
 function TestValues() {
   return (
-    <details>
+    <details className={styles.demo}>
       <summary>Demo mode: test values</summary>
       <ul>
-        <li>Card success: 4111 1111 1111 1111, any future expiry, any 3-digit CVV</li>
-        <li>Card declined: 4000 0000 0000 0002</li>
-        <li>Card insufficient funds: 4000 0000 0000 9995</li>
-        <li>UPI success: success@razorpay</li>
-        <li>UPI declined: failure@razorpay</li>
+        <li>Card success: <code>4111 1111 1111 1111</code>, any future expiry, any 3-digit CVV</li>
+        <li>Card declined: <code>4000 0000 0000 0002</code></li>
+        <li>Insufficient funds: <code>4000 0000 0000 9995</code></li>
+        <li>UPI success: <code>success@razorpay</code></li>
+        <li>UPI declined: <code>failure@razorpay</code></li>
       </ul>
     </details>
   );
@@ -27,67 +37,45 @@ function TestValues() {
 
 function PaymentForm({ method, fields, errors, onFieldChange }) {
   return (
-    <div>
+    <div className={styles.form}>
       {method === 'CARD' && (
         <>
-          <Input
-            label="Name on card"
-            name="cardHolder"
-            value={fields.cardHolder}
-            onChange={(e) => onFieldChange('cardHolder', e.target.value)}
-          />
-          <ErrorMessage message={errors.cardHolder} />
-
-          <Input
-            label="Card number"
-            name="cardNumber"
-            value={fields.cardNumber}
-            onChange={(e) => onFieldChange('cardNumber', formatCardNumber(e.target.value))}
-          />
-          <ErrorMessage message={errors.cardNumber} />
-
-          <Input
-            label="Expiry (MM/YY)"
-            name="expiry"
-            value={fields.expiry}
-            onChange={(e) => onFieldChange('expiry', formatExpiry(e.target.value))}
-          />
-          <ErrorMessage message={errors.expiry} />
-
-          <Input
-            label="CVV"
-            name="cvv"
-            type="password"
-            value={fields.cvv}
-            onChange={(e) => onFieldChange('cvv', digitsOnly(e.target.value).slice(0, 3))}
-          />
-          <ErrorMessage message={errors.cvv} />
+          <Field error={errors.cardHolder}>
+            <Input label="Name on card" name="cardHolder" value={fields.cardHolder}
+              onChange={(e) => onFieldChange('cardHolder', e.target.value)} />
+          </Field>
+          <Field error={errors.cardNumber}>
+            <Input label="Card number" name="cardNumber" value={fields.cardNumber}
+              onChange={(e) => onFieldChange('cardNumber', formatCardNumber(e.target.value))} />
+          </Field>
+          <div className={styles.row}>
+            <Field error={errors.expiry}>
+              <Input label="Expiry (MM/YY)" name="expiry" value={fields.expiry}
+                onChange={(e) => onFieldChange('expiry', formatExpiry(e.target.value))} />
+            </Field>
+            <Field error={errors.cvv}>
+              <Input label="CVV" name="cvv" type="password" value={fields.cvv}
+                onChange={(e) => onFieldChange('cvv', digitsOnly(e.target.value).slice(0, 3))} />
+            </Field>
+          </div>
         </>
       )}
 
       {method === 'UPI' && (
-        <>
-          <Input
-            label="UPI ID"
-            name="upiId"
-            value={fields.upiId}
-            onChange={(e) => onFieldChange('upiId', e.target.value)}
-          />
-          <ErrorMessage message={errors.upiId} />
-        </>
+        <Field error={errors.upiId}>
+          <Input label="UPI ID" name="upiId" value={fields.upiId}
+            onChange={(e) => onFieldChange('upiId', e.target.value)} />
+        </Field>
       )}
 
       {method === 'WALLET' && (
-        <Select
-          label="Wallet"
-          name="walletProvider"
-          value={fields.walletProvider}
-          onChange={(e) => onFieldChange('walletProvider', e.target.value)}
-          options={WALLETS}
-        />
+        <Field>
+          <Select label="Wallet" name="walletProvider" value={fields.walletProvider}
+            onChange={(e) => onFieldChange('walletProvider', e.target.value)} options={WALLETS} />
+        </Field>
       )}
 
-      <p>Payments are simulated, so no real money moves.</p>
+      <p className={styles.note}>🔒 Payments are simulated, so no real money moves.</p>
       <TestValues />
     </div>
   );

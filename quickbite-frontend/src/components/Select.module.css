@@ -17,6 +17,7 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     cursor: pointer;
+    min-height: var(--control-height);
 }
 
 .select:focus {

@@ -7,6 +7,8 @@ import DataTable from '../../components/DataTable';
 import Notice from '../../components/Notice';
 import ErrorMessage from '../../components/ErrorMessage';
 import Pagination from '../../components/Pagination';
+import Badge from '../../components/Badge';
+import styles from './Admin.module.css';
 
 const TYPE_LABEL = { RESTAURANT: 'Restaurant', CLOUD_KITCHEN: 'Cloud kitchen' };
 
@@ -14,6 +16,8 @@ function statusLabel(r) {
   if (!r.active) return 'Inactive';
   return r.open ? 'Open' : 'Closed';
 }
+
+const STATUS_VARIANT = { Open: 'success', Closed: 'warning', Inactive: 'danger' };
 
 function RestaurantsPage() {
   const { filters, page, data, loading, error, setFilter, setPage } = usePagedList(
@@ -30,7 +34,10 @@ function RestaurantsPage() {
     { header: 'City', render: (r) => r.city },
     { header: 'Cuisine', render: (r) => r.cuisineType || '-' },
     { header: 'Type', render: (r) => TYPE_LABEL[r.restaurantType] ?? r.restaurantType },
-    { header: 'Status', render: statusLabel },
+    { header: 'Status', render: (r) => {
+      const label = statusLabel(r);
+      return <Badge variant={STATUS_VARIANT[label]}>{label}</Badge>;
+    } },
     { header: 'Orders', render: (r) => r.orders },
     { header: 'Delivered', render: (r) => r.delivered },
     { header: 'Added', render: (r) => formatDateTime(r.createdAt) },

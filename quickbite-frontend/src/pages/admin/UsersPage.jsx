@@ -7,6 +7,8 @@ import Notice from '../../components/Notice';
 import ErrorMessage from '../../components/ErrorMessage';
 import Pagination from '../../components/Pagination';
 import Tabs from '../../components/Tabs';
+import Badge from '../../components/Badge';
+import styles from './Admin.module.css';
 
 const ROLE_TABS = [
   { key: '', label: 'All' },
@@ -23,11 +25,20 @@ const ROLE_LABEL = {
   ADMIN: 'Admin',
 };
 
+const ROLE_VARIANT = {
+  ADMIN: 'accent',
+  CUSTOMER: 'info',
+  RESTAURANT_OWNER: 'warning',
+  DELIVERY_PARTNER: 'success',
+};
+
 const COLUMNS = [
   { header: 'Name', render: (u) => u.fullName },
   { header: 'Email', render: (u) => u.email },
   { header: 'Phone', render: (u) => u.phone || '-' },
-  { header: 'Role', render: (u) => ROLE_LABEL[u.role] ?? u.role },
+  { header: 'Role', render: (u) => (
+    <Badge variant={ROLE_VARIANT[u.role] ?? 'neutral'}>{ROLE_LABEL[u.role] ?? u.role}</Badge>
+  ) },
   { header: 'Joined', render: (u) => formatDateTime(u.createdAt) },
 ];
 

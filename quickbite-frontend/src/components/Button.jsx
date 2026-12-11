@@ -8,14 +8,18 @@ function Button({
   className = '',
   disabled = false,
   onClick,
+  variant = 'primary',
+  fullWidth = true,
 }) {
+  const classes = [
+    styles.button,
+    variant === 'secondary' ? styles.secondary : '',
+    fullWidth ? '' : styles.auto,
+    className,
+  ].filter(Boolean).join(' ');
+
   return (
-    <button
-      type={type}
-      disabled={disabled || loading}
-      onClick={onClick}
-      className={`${styles.button} ${className}`}
-    >
+    <button type={type} disabled={disabled || loading} onClick={onClick} className={classes}>
       {loading ? loadingText : children}
     </button>
   );

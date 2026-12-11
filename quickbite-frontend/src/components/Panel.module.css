@@ -1,0 +1,13 @@
+.panel {
+    margin-bottom: 16px;
+    padding: 16px 18px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.title {
+    margin: 0 0 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+}

@@ -1,0 +1,16 @@
+.title {
+    margin: 0 0 16px;
+    font-size: 1.5rem;
+}
+
+.month { max-width: 220px; }
+
+.loading {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 720px) {
+    .title { font-size: 1.25rem; }
+    .month { max-width: none; }
+}

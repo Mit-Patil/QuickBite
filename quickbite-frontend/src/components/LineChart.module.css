@@ -1,0 +1,27 @@
+.svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.axis  { stroke: var(--color-border); stroke-width: 1; }
+.guide { stroke: var(--color-border); stroke-width: 1; stroke-dasharray: 3 4; }
+
+.text {
+    fill: var(--color-text-muted);
+    font-size: 11px;
+}
+
+.legend {
+    display: flex;
+    gap: 16px;
+    margin: 8px 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.empty {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}

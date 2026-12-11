@@ -5,6 +5,7 @@ import ErrorMessage from '../../components/ErrorMessage';
 import { getAdminPartners, getAdminDeliveryHistory } from '../../api/deliveryService';
 import { shortPartnerId } from '../../utils/format';
 import useUserNames from '../../hooks/useUserNames';
+import adminStyles from './Admin.module.css';
 
 const ALL_RIDERS = '';
 
@@ -29,12 +30,15 @@ function RiderHistoryPage() {
   ];
 
   return (
-    <div>
-      <Select label="Rider" name="rider" value={partnerId} onChange={(e) => setPartnerId(e.target.value)} options={options} />
+    <div className={adminStyles.page}>
+      <h1 className={adminStyles.title}>Rider history</h1>
+      <div className={adminStyles.filter}>
+        <Select label="Rider" name="rider" value={partnerId} onChange={(e) => setPartnerId(e.target.value)} options={options} />
+      </div>
       <ErrorMessage message={error} />
       <DeliveryHistory
         key={partnerId}
-        title="Rider history"
+        title={null}
         fetchHistory={(query) => getAdminDeliveryHistory({ ...query, partnerId: partnerId || undefined })}
       />
     </div>

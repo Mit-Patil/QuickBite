@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Input from './Input';
 import Button from './Button';
+import styles from './SearchForm.module.css';
 
 function SearchForm({ label, name, activeQuery, onSearch, disabled = false }) {
   const [text, setText] = useState('');
@@ -16,10 +17,16 @@ function SearchForm({ label, name, activeQuery, onSearch, disabled = false }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} className={styles.form}>
       <Input label={label} name={name} value={text} onChange={(e) => setText(e.target.value)} />
-      <Button disabled={disabled}>Search</Button>
-      {activeQuery && <Button type="button" onClick={handleClear}>Clear</Button>}
+      <div className={styles.actions}>
+        <Button fullWidth={false} disabled={disabled}>Search</Button>
+        {activeQuery && (
+          <Button type="button" variant="secondary" fullWidth={false} onClick={handleClear}>
+            Clear
+          </Button>
+        )}
+      </div>
     </form>
   );
 }

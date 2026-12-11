@@ -1,0 +1,22 @@
+.page { display: flex; flex-direction: column; }
+
+.title {
+    margin: 0 0 16px;
+    font-size: 1.5rem;
+}
+
+.meta {
+    margin: 0 0 12px;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+.filter { max-width: 360px; }
+
+@media (max-width: 720px) {
+    .filter { max-width: none; }
+}
+
+@media (max-width: 720px) {
+    .title { font-size: 1.25rem; }
+}
