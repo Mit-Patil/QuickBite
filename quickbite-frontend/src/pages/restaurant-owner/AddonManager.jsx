@@ -5,6 +5,7 @@ import Select from '../../components/Select';
 import Button from '../../components/Button';
 import ErrorMessage from '../../components/ErrorMessage';
 import styles from './ItemOptionManager.module.css';
+import { useDialog } from '../../components/DialogProvider';
 
 function AddonManager({ restaurantId, menuItemId, attachedAddons, onAddonAttached, onAddonUpdated, onAddonDetached }) {
   const [restaurantAddons, setRestaurantAddons] = useState([]);
@@ -24,6 +25,8 @@ function AddonManager({ restaurantId, menuItemId, attachedAddons, onAddonAttache
   const [editPrice, setEditPrice] = useState('');
   const [editError, setEditError] = useState('');
   const [editSubmitting, setEditSubmitting] = useState(false);
+
+  const { confirm } = useDialog();
 
   useEffect(() => {
     loadAddons();
@@ -93,7 +96,13 @@ function AddonManager({ restaurantId, menuItemId, attachedAddons, onAddonAttache
   }
 
   async function handleDetach(addonId) {
-    if (!window.confirm('Remove this addon from the item?')) return;
+    const ok = await confirm({
+      title: 'Remove this add-on?',
+      message: 'It will no longer be offered with this item. The add-on stays in your list.',
+      confirmLabel: 'Remove',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await detachAddon(menuItemId, addonId);
       onAddonDetached(addonId);

@@ -207,6 +207,11 @@ function RestaurantFormPage() {
             {isEditMode && (
               <Checkbox label="Currently Open" name="isOpen" checked={isOpen} onChange={(e) => setIsOpen(e.target.checked)} />
             )}
+            {isEditMode && (
+              <Notice>
+                Closed means temporarily not taking orders. To remove the restaurant from customer listings, use Deactivate on your restaurants page.
+              </Notice>
+            )}
           </section>
 
           <Button loading={submitting} loadingText="Saving...">

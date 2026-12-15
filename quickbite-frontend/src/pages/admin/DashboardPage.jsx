@@ -5,13 +5,13 @@ import StatCard, { StatGrid } from '../../components/StatCard';
 import BarChart from '../../components/BarChart';
 import LineChart from '../../components/LineChart';
 import Panel from '../../components/Panel';
-import DataTable from '../../components/DataTable';
 import Button from '../../components/Button';
 import ErrorMessage from '../../components/ErrorMessage';
 import Input from '../../components/Input';
 import { currentMonthKey, formatRupees, formatMinutes, shortPartnerId } from '../../utils/format';
 import adminStyles from './Admin.module.css';
 import styles from './DashboardPage.module.css';
+import RankList from '../../components/RankList';
 
 const orDash = (value, format = String) => (value == null ? '—' : format(value));
 
@@ -48,7 +48,7 @@ function DashboardContent({ month }) {
             <StatCard label="Delivered" value={orders.kpis.delivered} tone="success" />
             <StatCard label="Cancelled" value={orders.kpis.cancelled} tone="danger" hint={`${orders.kpis.cancelRate}% of placed`} />
             <StatCard label="Payment failed" value={orders.kpis.paymentFailed} hint="declined payments" />
-            <StatCard label="Revenue" value={formatRupees(orders.kpis.revenue)} hint="delivered orders" tone="accent" />
+            <StatCard label="Order value" value={formatRupees(orders.kpis.revenue)} hint="delivered orders, incl. GST and delivery" tone="accent" />
             <StatCard label="Average order" value={formatRupees(orders.kpis.averageOrderValue)} />
           </StatGrid>
 
@@ -58,18 +58,10 @@ function DashboardContent({ month }) {
           </div>
 
           <Panel title="Top restaurants">
-            {orders.topRestaurants.length === 0 ? (
-              <p className={adminStyles.meta}>No orders this month yet.</p>
-            ) : (
-              <ol className={styles.rank}>
-                {orders.topRestaurants.map((r, index) => (
-                  <li key={`${r.name}-${index}`}>
-                    <span className={styles.rankName}>{r.name}</span>
-                    <span className={styles.rankValue}>{r.orders} orders</span>
-                  </li>
-                ))}
-              </ol>
-            )}
+            <RankList
+              items={orders.topRestaurants.map((r) => ({ name: r.name, value: `${r.orders} orders` }))}
+              empty="No orders this month yet."
+            />
           </Panel>
         </section>
       )}
@@ -85,21 +77,25 @@ function DashboardContent({ month }) {
             <StatCard label="Average delivery time" value={orDash(deliveries.kpis.averageMinutes, formatMinutes)} />
           </StatGrid>
 
-          <LineChart
-            title="Riders online and busy by hour (average)"
-            labels={online.map((h) => String(h.hour))}
-            series={[
-              { name: 'Online', color: '#f97316', values: online.map((h) => h.avgOnline) },
-              { name: 'Busy', color: '#38bdf8', values: online.map((h) => h.avgBusy) },
-            ]}
-          />
-
-          <h3 className={styles.subTitle}>Top riders</h3>
-          {deliveries.topRiders.length === 0 ? (
-            <p className={adminStyles.meta}>No completed deliveries this month yet.</p>
-          ) : (
-            <DataTable columns={riderColumns} rows={deliveries.topRiders} rowKey={(r) => r.partnerId} />
-          )}
+          <div className={styles.charts}>
+            <LineChart
+              title="Riders online and busy by hour (average)"
+              labels={online.map((h) => String(h.hour))}
+              series={[
+                { name: 'Online', color: '#f97316', values: online.map((h) => h.avgOnline) },
+                { name: 'Busy', color: '#38bdf8', values: online.map((h) => h.avgBusy) },
+              ]}
+            />
+            <Panel title="Top riders">
+              <RankList
+                items={deliveries.topRiders.map((r) => ({
+                  name: names[r.partnerId] ?? shortPartnerId(r.partnerId),
+                  value: `${r.deliveries} deliveries · ${formatRupees(r.totalEarning)}`,
+                }))}
+                empty="No completed deliveries this month yet."
+              />
+            </Panel>
+          </div>
         </section>
       )}
     </div>

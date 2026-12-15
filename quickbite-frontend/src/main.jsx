@@ -5,13 +5,16 @@ import { AuthProvider } from './auth/AuthContext.jsx';
 import { LiveProvider } from './live/LiveProvider.jsx';
 import './styles/global.css';
 import App from './App.jsx'
+import { DialogProvider } from './components/DialogProvider.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
         <LiveProvider>
-          <App/>
+          <DialogProvider>
+            <App/>
+          </DialogProvider>
         </LiveProvider>  
       </AuthProvider>
     </BrowserRouter>

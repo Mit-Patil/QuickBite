@@ -44,3 +44,8 @@ export const getAdminUsers = ({ role, q, page, size }) =>
   userClient.get('/api/users/admin/users', {
     params: { role: role || undefined, q: q || undefined, page, size },
   });
+
+  export const setUserActive = (userId, active) =>
+  userClient.patch(`/api/users/admin/users/${userId}/active`, { active });
+
+  export const checkSession = () => userClient.get('/api/users/session');

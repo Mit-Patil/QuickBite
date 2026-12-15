@@ -1,5 +1,7 @@
 import styles from './Button.module.css';
 
+const VARIANT_CLASS = { secondary: styles.secondary, danger: styles.danger };
+
 function Button({
   children,
   loading = false,
@@ -9,12 +11,14 @@ function Button({
   disabled = false,
   onClick,
   variant = 'primary',
+  size = 'md',
   fullWidth = true,
 }) {
   const classes = [
     styles.button,
-    variant === 'secondary' ? styles.secondary : '',
+    VARIANT_CLASS[variant],
     fullWidth ? '' : styles.auto,
+    size === 'sm' ? styles.sm : '',
     className,
   ].filter(Boolean).join(' ');
 

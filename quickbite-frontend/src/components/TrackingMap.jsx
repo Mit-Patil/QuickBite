@@ -9,10 +9,10 @@ import { remainingPath } from '../utils/geo';
 
 const emojiIcon = (emoji) =>
   L.divIcon({
-    html: `<span style="font-size:26px;line-height:1">${emoji}</span>`,
+    html: `<span style="display:grid;place-items:center;width:34px;height:34px;font-size:19px;line-height:1;background:#fff;border:2px solid var(--color-accent, #f97316);border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,0.4)">${emoji}</span>`,
     className: '',
-    iconSize: [30, 30],
-    iconAnchor: [15, 15],
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
   });
 
 const ICONS = {

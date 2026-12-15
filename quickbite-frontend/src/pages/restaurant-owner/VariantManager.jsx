@@ -4,6 +4,7 @@ import Input from '../../components/Input';
 import Button from '../../components/Button';
 import ErrorMessage from '../../components/ErrorMessage';
 import styles from './ItemOptionManager.module.css';
+import { useDialog } from '../../components/DialogProvider';
 
 function VariantManager({ menuItemId, variants, onVariantAdded, onVariantUpdated, onVariantDeleted }) {
   const [name, setName] = useState('');
@@ -16,6 +17,8 @@ function VariantManager({ menuItemId, variants, onVariantAdded, onVariantUpdated
   const [editPrice, setEditPrice] = useState('');
   const [editError, setEditError] = useState('');
   const [editSubmitting, setEditSubmitting] = useState(false);
+
+  const { confirm } = useDialog();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -55,7 +58,13 @@ function VariantManager({ menuItemId, variants, onVariantAdded, onVariantUpdated
   }
 
   async function handleDelete(variantId) {
-    if (!window.confirm('Delete this variant?')) return;
+    const ok = await confirm({
+      title: 'Delete this variant?',
+      message: 'Customers will no longer be able to choose it.',
+      confirmLabel: 'Delete',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await deleteVariant(menuItemId, variantId);
       onVariantDeleted(variantId);

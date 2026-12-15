@@ -104,6 +104,18 @@ function RestaurantDetailPage(){
         );
     }
 
+    if (!restaurant.listed) {
+        return (
+            <div>
+                <Link to="/customer" className={styles.back}>← All restaurants</Link>
+                <div className={styles.empty}>
+                    <p className={styles.emptyTitle}>This restaurant is no longer available</p>
+                    <p className={styles.emptyText}>It has been removed from QuickBite+. Please pick another restaurant.</p>
+                </div>
+            </div>
+        );
+    }
+
     const visibleItems = vegOnly ? menuItems.filter((item) => item.isVeg) : menuItems;
 
     // group by category, keeping the order categories first appear in

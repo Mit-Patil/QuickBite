@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import ErrorMessage from '../components/ErrorMessage';
@@ -6,6 +6,7 @@ import Input from "../components/Input";
 import styles from '../styles/AuthForm.module.css';
 import Button from "../components/Button";
 import { homePathForRole } from '../utils/roleHome';
+import Notice from '../components/Notice';
 
 function Login(){
     const [email,setEmail] = useState('');
@@ -15,6 +16,11 @@ function Login(){
 
     const {login} = useAuth();
     const navigate = useNavigate();
+
+    const [notice] = useState(() => sessionStorage.getItem('authNotice'));
+    useEffect(() => {
+        sessionStorage.removeItem('authNotice');
+    }, []);
 
     async function  handleSubmit(e) {
         e.preventDefault();
@@ -36,6 +42,7 @@ function Login(){
             <h2 className={styles.title}>Welcome back</h2>
             <p className={styles.subtitle}>Sign in to your account</p>
 
+            {notice && <Notice variant="warning">{notice}</Notice>}
             <form onSubmit={handleSubmit} className={styles.form}>
                 <ErrorMessage message={error} />
 

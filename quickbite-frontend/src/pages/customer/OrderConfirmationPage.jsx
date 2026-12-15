@@ -11,6 +11,7 @@ import { statusLabel } from '../../utils/orderStatus';
 import OrderTracking from '../../components/OrderTracking';
 import useLiveRefresh from '../../hooks/useLiveRefresh';
 import useRequestGuard from '../../hooks/useRequestGuard';
+import CancelOrderButton, { canCustomerCancel } from '../../components/CancelOrderButton';
 
 const STEPS = [
   { status: 'CONFIRMED', label: 'Confirmed' },
@@ -152,6 +153,15 @@ function OrderConfirmationPage() {
         <div className={styles.row}><span>Delivery fee</span><span>₹{formatPrice(order.deliveryFee)}</span></div>
         <div className={styles.total}><span>Total</span><span>₹{formatPrice(order.totalAmount)}</span></div>
       </section>
+
+      {canCustomerCancel(order) && (
+        <section className={styles.cancelBox}>
+          <p className={styles.cancelText}>
+            Changed your mind? You can cancel until the restaurant starts preparing your order.
+          </p>
+          <CancelOrderButton orderId={order.id} onCancelled={loadOrder} />
+        </section>
+      )}
 
       <div className={styles.actions}>
         <Button type="button" onClick={() => navigate('/customer')}>Order more food</Button>

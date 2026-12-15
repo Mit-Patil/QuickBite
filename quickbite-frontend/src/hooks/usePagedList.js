@@ -9,6 +9,7 @@ export default function usePagedList(
 ) {
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(0);
+  const [version, setVersion] = useState(0);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -37,12 +38,16 @@ export default function usePagedList(
         if (guard.isCurrent(token)) setLoading(false);
       });
     return () => guard.invalidate();
-  }, [filters, page, pageSize]);
+  }, [filters, page, pageSize, version]);
 
   function setFilter(name, value) {
-    setFilters((prev) => ({ ...prev, [name]: value }));
+    setFilters((previous) => ({ ...previous, [name]: value }));
     setPage(0);
   }
 
-  return { filters, page, data, loading, error, setFilter, setPage };
+  function refresh() {
+    setVersion((v) => v + 1);
+  }
+
+  return { filters, page, data, loading, error, setFilter, setPage, refresh };
 }

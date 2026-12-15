@@ -34,6 +34,12 @@
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
 }
+.section { margin-bottom: 32px; }
+
+.sectionTitle {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+}
 
 .itemRow { font-size: 0.875rem; }
 .muted { color: var(--color-text-muted); }

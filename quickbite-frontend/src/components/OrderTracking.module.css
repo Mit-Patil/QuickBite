@@ -1,0 +1,97 @@
+.panel {
+  margin-bottom: 20px;
+  padding: 16px 20px 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.title { margin: 0; font-size: 1.05rem; font-weight: 700; }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.dot { width: 8px; height: 8px; background: currentColor; border-radius: 50%; }
+
+.statusLive {
+  color: var(--color-success);
+  background: rgba(52, 211, 153, 0.1);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.statusLive .dot { animation: pulse 1.6s ease-in-out infinite; }
+
+.statusWait {
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+.phase { margin: 0 0 14px; font-size: 0.95rem; }
+.error { margin: 0 0 12px; font-size: 0.82rem; color: var(--color-danger); }
+
+.mapBox {
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+  /* keeps the map's internal layers below the top bar and the phone tab bar */
+  isolation: isolate;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.note {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusLive .dot { animation: none; }
+}
+
+@media (max-width: 600px) {
+  .panel { padding: 14px; }
+  .mapBox { height: 280px; }
+}

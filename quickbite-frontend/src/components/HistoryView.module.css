@@ -1,0 +1,10 @@
+.month { max-width: 220px; }
+
+.loading {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 720px) {
+    .month { max-width: none; }
+}

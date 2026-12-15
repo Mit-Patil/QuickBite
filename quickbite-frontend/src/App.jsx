@@ -33,19 +33,22 @@ import NotFound from './pages/NotFound';
 import DashboardPage from './pages/admin/DashboardPage';
 import UsersPage from './pages/admin/UsersPage';
 import RestaurantsPage from './pages/admin/RestaurantsPage';
+import { GuestOnly, HomeRedirect } from './auth/EntryRoutes';
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/login" replace/>}/>
+      <Route path="/" element={<HomeRedirect />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
       <Route path="*" element={<NotFound />} />
 
-      <Route element={<AuthLayout />}>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register/customer" element={<CustomerRegister />} />
-        <Route path="/register/restaurant" element={<RestaurantOwnerRegister />} />
-        <Route path="/register/delivery-partner" element={<DeliveryPartnerRegister />} />
+      <Route element={<GuestOnly />}>
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register/customer" element={<CustomerRegister />} />
+          <Route path="/register/restaurant" element={<RestaurantOwnerRegister />} />
+          <Route path="/register/delivery-partner" element={<DeliveryPartnerRegister />} />
+        </Route>
       </Route>
 
       <Route

@@ -5,6 +5,7 @@ import { formatPrice } from '../../utils/format';
 import Button from '../../components/Button';
 import ErrorMessage from '../../components/ErrorMessage';
 import styles from './CartPage.module.css';
+import { useDialog } from '../../components/DialogProvider';
 
 function CartPage() {
   const [cart, setCart] = useState(null);
@@ -13,7 +14,7 @@ function CartPage() {
   const [busy, setBusy] = useState(null);
 
   const navigate = useNavigate();
-
+  const { confirm } = useDialog();
   useEffect(() => {
     loadCart();
   }, []);
@@ -59,7 +60,13 @@ function CartPage() {
   }
 
   async function handleClear() {
-    if (!window.confirm('Remove everything from your cart?')) return;
+    const ok = await confirm({
+      title: 'Clear your cart?',
+      message: 'Everything will be removed from your cart.',
+      confirmLabel: 'Clear cart',
+      tone: 'danger',
+    });
+    if (!ok) return;
     setBusy('clear');
     try {
       await clearCart();

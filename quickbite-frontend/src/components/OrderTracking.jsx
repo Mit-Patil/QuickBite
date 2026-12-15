@@ -3,12 +3,13 @@ import { getTrackingInfo } from '../api/orderService';
 import useOrderTracking from '../hooks/useOrderTracking';
 import { isTrackable, PHASE_LABEL } from '../utils/orderStatus';
 import TrackingMap from './TrackingMap';
+import styles from './OrderTracking.module.css';
 
 const toPoint = (lat, lng) => (lat == null || lng == null ? null : { lat, lng });
 
 function connectionLabel(available, connected) {
-  if (!available) return 'Live updates are off';
-  return connected ? 'Connected' : 'Reconnecting...';
+  if (!available) return 'Live updates off';
+  return connected ? 'Live' : 'Reconnecting…';
 }
 
 function OrderTracking({ order }) {
@@ -30,23 +31,37 @@ function OrderTracking({ order }) {
 
   const restaurant = places ? toPoint(places.restaurantLatitude, places.restaurantLongitude) : null;
   const destination = places ? toPoint(places.deliveryLatitude, places.deliveryLongitude) : null;
+  const statusClass = !available ? '' : connected ? styles.statusLive : styles.statusWait;
 
-  let mapView = <p>Loading map...</p>;
+  let mapView = <p className={styles.note}>Loading map…</p>;
   if (places !== undefined) {
     mapView = restaurant && destination
-      ? <TrackingMap restaurant={restaurant} destination={destination} rider={position} phase={position?.phase} />
-      : <p>The map is not available for this order.</p>;
+      ? <TrackingMap restaurant={restaurant} destination={destination} rider={position} phase={position?.phase} height="100%" />
+      : <p className={styles.note}>The map is not available for this order.</p>;
   }
 
   return (
-    <section>
-      <h2>Live tracking</h2>
-      <p>
-        {connectionLabel(available, connected)}
-        {state === 'error' ? ` (${error})` : ''}
+    <section className={styles.panel}>
+      <header className={styles.header}>
+        <h2 className={styles.title}>Live tracking</h2>
+        <span className={`${styles.status} ${statusClass}`}>
+          <span className={styles.dot} aria-hidden="true" />
+          {connectionLabel(available, connected)}
+        </span>
+      </header>
+
+      <p className={styles.phase}>
+        {position ? PHASE_LABEL[position.phase] : 'Waiting for the delivery partner’s position…'}
       </p>
-      <p>{position ? PHASE_LABEL[position.phase] : 'Waiting for the rider position...'}</p>
-      {mapView}
+      {state === 'error' && <p className={styles.error}>{error}</p>}
+
+      <div className={styles.mapBox}>{mapView}</div>
+
+      <ul className={styles.legend}>
+        <li>🍽️ Restaurant</li>
+        <li>🏠 Your address</li>
+        <li>🏍️ Delivery partner</li>
+      </ul>
     </section>
   );
 }

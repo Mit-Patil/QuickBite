@@ -6,6 +6,7 @@ import ErrorMessage from "../../components/ErrorMessage";
 import styles from  './AddressesPage.module.css';
 import LocationPicker from "../../components/LocationPicker";
 import Notice from "../../components/Notice";
+import { useDialog } from '../../components/DialogProvider';
 
 function AddressesPage(){
   const [addresses, setAddresses] = useState([]);
@@ -25,6 +26,8 @@ function AddressesPage(){
   const touched = useRef({ city: false, pincode: false });
   const formCardRef = useRef(null);
   
+  const { confirm } = useDialog();
+
   useEffect(() =>{
     loadAddresses();
   }, []);
@@ -103,7 +106,13 @@ function AddressesPage(){
 
 
     async function handleDelete(id) {
-        if (!window.confirm('Delete this address?')) return;
+        const ok = await confirm({
+        title: 'Delete this address?',
+        message: 'This cannot be undone.',
+        confirmLabel: 'Delete',
+        tone: 'danger',
+        });
+        if (!ok) return;
         try {
             await deleteAddress(id);
             if (editingId === id) resetForm();

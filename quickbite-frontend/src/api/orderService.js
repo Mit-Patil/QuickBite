@@ -58,3 +58,24 @@ export const getAdminOrderStats = (month) =>
 
 export const getAdminRestaurants = ({ q, page, size }) =>
   orderClient.get('/api/admin/restaurants', { params: { q: q || undefined, page, size } });
+
+export const getActiveOrdersForRestaurant = (restaurantId) =>
+  orderClient.get(`/api/restaurants/${restaurantId}/orders/active`);
+
+export const getRestaurantOrderHistory = (restaurantId, { month, page, size, status }) =>
+  orderClient.get(`/api/restaurants/${restaurantId}/orders/history`, {
+    params: { month, page, size, filter: status },
+  });
+
+export const getActiveOrders = () => orderClient.get('/api/orders/active');
+
+export const getOrderHistory = ({ month, page, size, status }) =>
+  orderClient.get('/api/orders/history', { params: { month, page, size, filter: status } });
+
+export const cancelMyOrder = (orderId) => orderClient.patch(`/api/orders/${orderId}/customer-cancel`);
+
+export const setRestaurantSuspended = (restaurantId, suspended) =>
+  orderClient.patch(`/api/admin/restaurants/${restaurantId}/suspension`, { suspended });
+
+export const setOwnerRestaurantsSuspended = (ownerId, suspended) =>
+  orderClient.patch(`/api/admin/owners/${ownerId}/restaurants/suspension`, { suspended });

@@ -1,6 +1,6 @@
 import usePagedList from '../../hooks/usePagedList';
 import useUserNames from '../../hooks/useUserNames';
-import { getAdminRestaurants } from '../../api/orderService';
+import { getAdminRestaurants, setRestaurantSuspended } from '../../api/orderService';
 import { formatDateTime } from '../../utils/format';
 import SearchForm from '../../components/SearchForm';
 import DataTable from '../../components/DataTable';
@@ -8,19 +8,21 @@ import Notice from '../../components/Notice';
 import ErrorMessage from '../../components/ErrorMessage';
 import Pagination from '../../components/Pagination';
 import Badge from '../../components/Badge';
-import styles from './Admin.module.css';
+import ConfirmButton from '../../components/ConfirmButton';
+import { formatDay } from '../../utils/dates';
 
 const TYPE_LABEL = { RESTAURANT: 'Restaurant', CLOUD_KITCHEN: 'Cloud kitchen' };
 
+const STATUS_VARIANT = { Open: 'success', Closed: 'warning', Inactive: 'danger', Suspended: 'danger' };
+
 function statusLabel(r) {
+  if (r.adminSuspended) return 'Suspended';
   if (!r.active) return 'Inactive';
   return r.open ? 'Open' : 'Closed';
 }
 
-const STATUS_VARIANT = { Open: 'success', Closed: 'warning', Inactive: 'danger' };
-
 function RestaurantsPage() {
-  const { filters, page, data, loading, error, setFilter, setPage } = usePagedList(
+  const { filters, page, data, loading, error, setFilter, setPage, refresh } = usePagedList(
     getAdminRestaurants,
     { pageSize: 10, initialFilters: { q: '' } }
   );
@@ -40,7 +42,20 @@ function RestaurantsPage() {
     } },
     { header: 'Orders', render: (r) => r.orders },
     { header: 'Delivered', render: (r) => r.delivered },
-    { header: 'Added', render: (r) => formatDateTime(r.createdAt) },
+    { header: 'Added', render: (r) => formatDay(r.createdAt) },
+    { header: 'Actions', render: (r) => (
+      <ConfirmButton
+        label={r.adminSuspended ? 'Restore' : 'Suspend'}
+        loadingText="Saving..."
+        title={r.adminSuspended ? 'Restore restaurant?' : 'Suspend restaurant?'}
+        confirmText={r.adminSuspended
+          ? `Restore ${r.name}? It becomes visible to customers again.`
+          : `Suspend ${r.name}? It disappears from customer listings and the owner cannot reactivate it.`}
+        action={() => setRestaurantSuspended(r.id, !r.adminSuspended)}
+        danger={!r.adminSuspended}
+        onDone={refresh}
+      />
+    ) },
   ];
 
   const emptyText = filters.q

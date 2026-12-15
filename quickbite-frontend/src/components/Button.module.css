@@ -37,3 +37,20 @@
     filter: none;
     border-color: var(--color-accent);
 }
+.danger {
+    color: var(--color-danger);
+    background: var(--color-danger-bg);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    box-shadow: none;
+}
+
+.danger:hover:not(:disabled) {
+    filter: none;
+    border-color: var(--color-danger);
+}
+
+.sm {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+}

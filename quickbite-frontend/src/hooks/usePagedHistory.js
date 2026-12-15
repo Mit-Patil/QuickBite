@@ -4,7 +4,7 @@ import { currentMonthKey } from '../utils/format';
 
 const DEFAULT_PAGE_SIZE = 10;
 
-export default function usePagedHistory(fetchHistory, { pageSize = DEFAULT_PAGE_SIZE } = {}) {
+export default function usePagedHistory(fetchHistory, { pageSize = DEFAULT_PAGE_SIZE, refreshKey = 0 } = {}) {
   const [month, setMonthValue] = useState(currentMonthKey);
   const [page, setPage] = useState(0);
   const [status, setStatusValue] = useState('DELIVERED');
@@ -36,7 +36,7 @@ export default function usePagedHistory(fetchHistory, { pageSize = DEFAULT_PAGE_
         if (guard.isCurrent(token)) setLoading(false);
       });
     return () => guard.invalidate();
-  }, [month, page, pageSize, status]);
+  }, [month, page, pageSize, status, refreshKey]);
 
   function setMonth(value) {
     setMonthValue(value);

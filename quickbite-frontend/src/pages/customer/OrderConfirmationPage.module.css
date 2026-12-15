@@ -98,6 +98,27 @@
 .backLink { display: inline-block; margin-top: 12px; font-size: 0.875rem; color: var(--color-text-muted); text-decoration: underline; }
 .backLink:hover { color: var(--color-text); }
 
+.cancelBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.cancelText {
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
 @media (max-width: 600px) {
   .title { font-size: 1.35rem; }
   .card { padding: 16px; }

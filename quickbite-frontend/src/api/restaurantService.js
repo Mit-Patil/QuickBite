@@ -25,3 +25,6 @@ export function getMyRestaurants() {
 export function updateRestaurant(id, data) {
   return orderClient.put(`/api/restaurants/${id}`, data);
 }
+
+export const setRestaurantActive = (restaurantId, active) =>
+  orderClient.patch(`/api/restaurants/${restaurantId}/active`, { active });

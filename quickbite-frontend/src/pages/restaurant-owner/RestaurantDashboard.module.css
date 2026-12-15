@@ -62,11 +62,25 @@
 .name { margin: 0 0 4px; font-size: 1.05rem; font-weight: 700; overflow-wrap: anywhere; }
 .meta { margin: 0 0 12px; font-size: 0.85rem; color: var(--color-text-muted); }
 
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.actionLink,
+.actionLink:hover {
+  text-decoration: none;
+}
 
 .actionLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
   padding: 6px 12px;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--color-text);
   background: var(--color-surface-2);
@@ -74,7 +88,16 @@
   border-radius: var(--radius-sm);
 }
 
-.actionLink:hover { text-decoration: none; border-color: var(--color-accent); }
+.actionLink:hover { border-color: var(--color-accent); }
+
+.actionCell { min-width: 0; }
+
+.statusNote {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-warning);
+}
 
 .empty {
   padding: 48px 16px;
