@@ -12,6 +12,7 @@ import com.quickbite.user_service.dto.RegisterDeliveryPartnerRequest;
 import com.quickbite.user_service.dto.RegisterRequest;
 import com.quickbite.user_service.dto.RegisterRestaurantOwnerRequest;
 import com.quickbite.user_service.dto.RestaurantOwnerProfileResponse;
+import com.quickbite.user_service.dto.SetActiveRequest;
 import com.quickbite.user_service.dto.UpdateCustomerProfileRequest;
 import com.quickbite.user_service.dto.UpdateDeliveryPartnerProfileRequest;
 import com.quickbite.user_service.dto.UpdateLocationRequest;
@@ -112,6 +113,18 @@ public class UserController {
     @GetMapping("/admin/names")
     public ResponseEntity<Map<UUID, String>> getNames(@RequestParam List<UUID> ids) {
         return ResponseEntity.ok(userService.getNames(ids));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/admin/users/{id}/active")
+    public ResponseEntity<UserResponse> setActive(@PathVariable UUID id, @Valid @RequestBody SetActiveRequest request) {
+        return ResponseEntity.ok(userService.setActive(id, getCurrentUserId(), request.active()));
+    }
+
+    @GetMapping("/session")
+    public ResponseEntity<Void> session() {
+        // reaching this method already proves the token is valid and the account is active
+        return ResponseEntity.noContent().build();
     }
     
     @PreAuthorize("hasRole('ADMIN')")

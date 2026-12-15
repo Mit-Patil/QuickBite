@@ -158,10 +158,27 @@ public class UserService {
         if(!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())){
             throw new IllegalArgumentException("Invalid Email or Password");
         }
+        if (!user.isActive()) {
+            throw new IllegalArgumentException("This account has been deactivated by an administrator.");
+        }
         
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole().name());
         
         return new LoginResponse(token, user.getEmail(), user.getRole().name());
+    }
+
+    @Transactional
+    public UserResponse setActive(UUID targetId, UUID adminId, boolean active) {
+        if (targetId.equals(adminId)) {
+            throw new IllegalArgumentException("You cannot change the status of your own account");
+        }
+        User user = userRepository.findById(targetId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if (user.getRole() == User.Role.ADMIN) {
+            throw new IllegalArgumentException("Admin accounts cannot be deactivated");
+        }
+        user.setActive(active);
+        return toResponse(userRepository.save(user));
     }
     
     public Object getProfile(UUID userId){
@@ -511,6 +528,7 @@ public class UserService {
                 user.getFullName(),
                 user.getPhone(),
                 user.getRole().name(),
+                user.isActive(),
                 user.getCreatedAt()
         );
     }

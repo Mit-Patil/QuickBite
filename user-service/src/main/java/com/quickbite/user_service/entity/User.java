@@ -26,6 +26,9 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
+
+    @Column(name = "is_active", nullable = false)
+    private boolean active = true;
     
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
@@ -103,6 +106,14 @@ public class User {
     }
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
     
 }

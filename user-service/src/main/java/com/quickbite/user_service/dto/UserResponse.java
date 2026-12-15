@@ -14,16 +14,18 @@ public class UserResponse {
     private String fullName;
     private String phone;
     private String role;
+    private boolean active;
     private LocalDateTime createdAt;
     
     
-    public UserResponse(UUID id, String email, String fullName, String phone, String role, LocalDateTime createdAt)
+    public UserResponse(UUID id, String email, String fullName, String phone, String role, boolean active, LocalDateTime createdAt)
     {
         this.id = id;
         this.email = email;
         this.fullName = fullName;
         this.phone = phone;
         this.role = role;
+        this.active = active;
         this.createdAt = createdAt;
     }
     
@@ -33,4 +35,5 @@ public class UserResponse {
     public String getPhone() { return phone; }
     public String getRole() { return role; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public boolean isActive() { return active; }
 }
