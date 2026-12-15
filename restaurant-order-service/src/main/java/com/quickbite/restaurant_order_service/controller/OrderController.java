@@ -1,6 +1,7 @@
 package com.quickbite.restaurant_order_service.controller;
 
 import com.quickbite.restaurant_order_service.dto.*;
+import com.quickbite.restaurant_order_service.service.OrderHistoryService;
 import com.quickbite.restaurant_order_service.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import java.util.UUID;
 public class OrderController {
 
     private final OrderService orderService;
+    private final OrderHistoryService orderHistoryService;
 
     @PostMapping
     public ResponseEntity<OrderResponse> placeOrder(
@@ -98,5 +100,24 @@ public class OrderController {
     
     private UUID getCurrentUserId() {
         return (UUID) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    }
+    
+        @GetMapping("/active")
+    public ResponseEntity<List<OrderResponse>> getActive() {
+        return ResponseEntity.ok(orderHistoryService.activeForCustomer(getCurrentUserId()));
+    }
+
+    @GetMapping("/history")
+    public ResponseEntity<OrderHistoryResponse<CustomerOrderSummary>> getHistory(
+            @RequestParam(required = false) String month,
+            @RequestParam(required = false) String filter,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(orderHistoryService.historyForCustomer(getCurrentUserId(), month, filter, page, size));
+    }
+
+    @PatchMapping("/{id}/customer-cancel")
+    public ResponseEntity<OrderResponse> customerCancel(@PathVariable UUID id) {
+        return ResponseEntity.ok(orderService.cancelOrderByCustomer(id, getCurrentUserId()));
     }
 }

@@ -43,6 +43,9 @@ public class CartService {
         if (!menuItem.getRestaurant().isOpen()) {
             throw new IllegalArgumentException("This restaurant is currently closed");
         }
+        if (!menuItem.getRestaurant().isListed()) {
+            throw new IllegalArgumentException("This restaurant is no longer available");
+        }
 
         if (!menuItem.isAvailable()) {
             throw new IllegalArgumentException("This item is currently unavailable");

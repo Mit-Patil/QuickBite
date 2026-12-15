@@ -7,7 +7,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@JsonIgnoreProperties({"open"})
+@JsonIgnoreProperties({"open", "active"})
 @Data
 @Builder
 public class RestaurantResponse {
@@ -28,5 +28,12 @@ public class RestaurantResponse {
     
     @JsonProperty("isOpen")
     private boolean isOpen;
+    
+    @JsonProperty("isActive")
+    private boolean isActive;
+
+    private boolean adminSuspended;
+    private boolean listed;
+    
     private LocalDateTime createdAt;
 }

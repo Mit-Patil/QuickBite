@@ -1,9 +1,13 @@
 package com.quickbite.restaurant_order_service.controller;
 
 import com.quickbite.restaurant_order_service.dto.CreateRestaurantRequest;
+import com.quickbite.restaurant_order_service.dto.OrderHistoryResponse;
 import com.quickbite.restaurant_order_service.dto.OrderResponse;
+import com.quickbite.restaurant_order_service.dto.OwnerOrderSummary;
 import com.quickbite.restaurant_order_service.dto.RestaurantResponse;
+import com.quickbite.restaurant_order_service.dto.SetActiveRequest;
 import com.quickbite.restaurant_order_service.dto.UpdateRestaurantRequest;
+import com.quickbite.restaurant_order_service.service.OrderHistoryService;
 import com.quickbite.restaurant_order_service.service.OrderService;
 import com.quickbite.restaurant_order_service.service.RestaurantService;
 import jakarta.validation.Valid;
@@ -17,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -34,7 +39,7 @@ public class RestaurantController {
     
     private final RestaurantService restaurantService;
     private final OrderService orderService;
-
+    private final OrderHistoryService orderHistoryService;
     
     private UUID getCurrentUserId(){
         return (UUID) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -87,6 +92,31 @@ public class RestaurantController {
     @PreAuthorize("hasRole('RESTAURANT_OWNER')")
     public ResponseEntity<RestaurantResponse> uploadRestaurantPicture(@PathVariable UUID restaurantId, @RequestParam("file") MultipartFile file){
         return ResponseEntity.ok(restaurantService.uploadRestaurantPicture(restaurantId, getCurrentUserId(), file));
+    }
+    
+    
+    @GetMapping("/{restaurantId}/orders/active")
+    @PreAuthorize("hasRole('RESTAURANT_OWNER')")
+    public ResponseEntity<List<OrderResponse>> getActiveOrders(@PathVariable UUID restaurantId) {
+        return ResponseEntity.ok(orderHistoryService.activeForRestaurant(restaurantId, getCurrentUserId()));
+    }
+
+    @GetMapping("/{restaurantId}/orders/history")
+    @PreAuthorize("hasRole('RESTAURANT_OWNER')")
+    public ResponseEntity<OrderHistoryResponse<OwnerOrderSummary>> getOrderHistory(
+            @PathVariable UUID restaurantId,
+            @RequestParam(required = false) String month,
+            @RequestParam(required = false) String filter,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(orderHistoryService.historyForRestaurant(
+                restaurantId, getCurrentUserId(), month, filter, page, size));
+    }
+    
+    @PatchMapping("/{id}/active")
+    @PreAuthorize("hasRole('RESTAURANT_OWNER')")
+    public ResponseEntity<RestaurantResponse> setActive(@PathVariable UUID id, @Valid @RequestBody SetActiveRequest request) {
+        return ResponseEntity.ok(restaurantService.setActive(id, getCurrentUserId(), request.active()));
     }
     
 }

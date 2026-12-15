@@ -7,6 +7,7 @@ import com.quickbite.restaurant_order_service.dto.RestaurantResponse;
 import com.quickbite.restaurant_order_service.dto.UpdateRestaurantRequest;
 import com.quickbite.restaurant_order_service.entity.Restaurant;
 import com.quickbite.restaurant_order_service.entity.Restaurant.RestaurantType;
+import com.quickbite.restaurant_order_service.repository.OrderRepository;
 import com.quickbite.restaurant_order_service.repository.RestaurantRepository;
 import com.quickbite.restaurant_order_service.util.GeoValidator;
 import java.io.IOException;
@@ -28,6 +29,7 @@ public class RestaurantService {
     
     private final RestaurantRepository restaurantRepository;
     private final Cloudinary cloudinary;
+    private final OrderRepository orderRepository;
     
     public RestaurantResponse createRestaurant(UUID ownerId, CreateRestaurantRequest request){
     
@@ -122,6 +124,24 @@ public class RestaurantService {
         return toResponse(saved);
     }
     
+    public RestaurantResponse setActive(UUID restaurantId, UUID ownerId, boolean active) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found"));
+
+        if (!restaurant.getOwnerId().equals(ownerId)) {
+            throw new IllegalArgumentException("You do not own this restaurant");
+        }
+        if (active && restaurant.isAdminSuspended()) {
+            throw new IllegalStateException("This restaurant was suspended by an admin and only an admin can restore it");
+        }
+        if (!active && orderRepository.existsByRestaurantIdAndStatusIn(restaurantId, OrderHistoryService.ACTIVE_STATUSES)) {
+            throw new IllegalStateException("You still have active orders. Finish or cancel them before deactivating");
+        }
+
+        restaurant.setActive(active);
+        return toResponse(restaurantRepository.save(restaurant));
+    }
+    
     public RestaurantResponse uploadRestaurantPicture(UUID restaurantId, UUID ownerId, MultipartFile file){
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new IllegalArgumentException("Restaurant not found."));
@@ -157,9 +177,9 @@ public class RestaurantService {
     public Page<RestaurantResponse> browseRestaurants(String city, Pageable pageable) {
         Page<Restaurant> restaurants;
         if (city == null || city.isBlank()) {
-            restaurants = restaurantRepository.findByIsActiveTrue(pageable);
+            restaurants = restaurantRepository.findByIsActiveTrueAndAdminSuspendedFalse(pageable);
         } else {
-            restaurants = restaurantRepository.findByCityIgnoreCaseAndIsActiveTrue(city, pageable);
+            restaurants = restaurantRepository.findByCityIgnoreCaseAndIsActiveTrueAndAdminSuspendedFalse(city, pageable);
         }
         return restaurants.map(this::toResponse);
     }
@@ -180,6 +200,9 @@ public class RestaurantService {
                 .openingTime(r.getOpeningTime() != null ? r.getOpeningTime().toString() : null)
                 .closingTime(r.getClosingTime() != null ? r.getClosingTime().toString() : null)
                 .isOpen(r.isOpen())
+                .isActive(r.isActive())
+                .listed(r.isListed())
+                .adminSuspended(r.isAdminSuspended())
                 .imageUrl(r.getImageUrl())
                 .createdAt(r.getCreatedAt())
                 .build();

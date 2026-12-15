@@ -24,6 +24,7 @@ import com.quickbite.restaurant_order_service.util.GeoUtils;
 import java.util.EnumSet;
 import java.util.Set;
 import com.quickbite.restaurant_order_service.exception.PaymentDeclinedException;
+import com.quickbite.restaurant_order_service.util.CancellationReasons;
 
 @Service
 @RequiredArgsConstructor
@@ -44,7 +45,9 @@ public class OrderService {
     private final DeliveryFeePolicy deliveryFeePolicy;
     private static final Set<OrderStatus> RIDER_ROUTE_STATUSES =
         EnumSet.of(OrderStatus.ACCEPTED, OrderStatus.PREPARING, OrderStatus.READY_FOR_PICKUP, OrderStatus.OUT_FOR_DELIVERY);
-
+    private static final Set<OrderStatus> CUSTOMER_CANCELLABLE =
+        EnumSet.of(OrderStatus.CONFIRMED, OrderStatus.ACCEPTED);
+    
     @Value("${order.tax-rate:0.05}")
     private BigDecimal taxRate;
     
@@ -59,6 +62,10 @@ public class OrderService {
         if (!"COD".equalsIgnoreCase(request.getPaymentMethod())
                 && (request.getPaymentMethodId() == null || request.getPaymentMethodId().isBlank())) {
             throw new IllegalArgumentException("Payment details are required for online payment");
+        }
+        
+        if (!cart.getRestaurant().isListed()) {
+            throw new IllegalStateException("This restaurant is no longer available. Please clear your cart.");
         }
         
         if(cart.isProcessing()){
@@ -485,7 +492,7 @@ public class OrderService {
             log.info("Order {} is {}, not timing out", orderId, order.getStatus());
             return;
         }
-        applyCancellation(order, "Restaurant did not respond in time");
+        applyCancellation(order, CancellationReasons.RESTAURANT_TIMEOUT);
         log.info("Order {} auto-cancelled: restaurant did not respond", orderId);
     }
      
@@ -517,6 +524,25 @@ public class OrderService {
          return toResponse(order);
      }
      
+    @Transactional
+    public OrderResponse cancelOrderByCustomer(UUID orderId, UUID customerId) {
+        Order order = orderRepository.findWithLockById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found"));
+
+        if (!order.getCustomerId().equals(customerId)) {
+            throw new IllegalArgumentException("This is not your order");
+        }
+        // a double click must not turn into an error
+        if (order.getStatus() == OrderStatus.CANCELLED
+                && CancellationReasons.CUSTOMER.equals(order.getCancellationReason())) {
+            return toResponse(order);
+        }
+        if (!CUSTOMER_CANCELLABLE.contains(order.getStatus())) {
+            throw new IllegalStateException("This order can no longer be cancelled");
+        }
+        return toResponse(applyCancellation(order, CancellationReasons.CUSTOMER));
+    }
+     
      @Transactional
      public OrderResponse rejectOrder(UUID orderID, UUID ownerId, CancelOrderRequest request){
          Order order = orderRepository.findWithLockById(orderID)
@@ -529,7 +555,7 @@ public class OrderService {
          if(order.getStatus() != OrderStatus.CONFIRMED){
              throw new IllegalStateException("Only an order waiting for the restaurant can be rejected");
          }
-         return toResponse(applyCancellation(order, "Rejected by restaurant: " + request.getReason()));
+         return toResponse(applyCancellation(order, CancellationReasons.REJECTED_PREFIX + request.getReason()));
      }
     
     @Transactional
@@ -573,7 +599,7 @@ public class OrderService {
             log.info("Order {} is {}, not auto-cancelling", orderId, order.getStatus());
             return;
         }
-        applyCancellation(order, "No delivery partner available");
+        applyCancellation(order, CancellationReasons.NO_PARTNER);
         log.info("Order {} auto-cancelled: no delivery partner found", orderId);
     }
     
@@ -618,7 +644,7 @@ public class OrderService {
         return order;
     }
     
-    private OrderResponse toResponse(Order order) {
+    public OrderResponse toResponse(Order order) {
         List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
 
         List<OrderItemResponse> itemResponses = items.stream()

@@ -12,6 +12,7 @@ public record AdminRestaurantResponse(
         String restaurantType,
         boolean open,
         boolean active,
+        boolean adminSuspended,
         LocalDateTime createdAt,
         long orders,
         long delivered) {

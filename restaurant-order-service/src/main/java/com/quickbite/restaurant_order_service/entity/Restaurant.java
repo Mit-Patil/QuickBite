@@ -64,7 +64,11 @@ public class Restaurant {
     private boolean isOpen;  
     
     @Column(name = "is_active", nullable = false)
-    private boolean isActive;       
+    private boolean isActive;    
+    
+    @Column(name = "admin_suspended", nullable = false)
+    @Builder.Default
+    private boolean adminSuspended = false;
     
     @Column(name = "image_url")
     private String imageUrl;
@@ -84,5 +88,9 @@ public class Restaurant {
     @PreUpdate
     protected void onUpdate(){
         this.updatedAt = LocalDateTime.now();
+    }
+    
+    public boolean isListed() {
+        return isActive && !adminSuspended;
     }
 }

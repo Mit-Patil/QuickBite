@@ -15,6 +15,9 @@ public interface RestaurantRepository extends JpaRepository<Restaurant,UUID> {
     Page<Restaurant> findByCityIgnoreCaseAndIsActiveTrue(String city, Pageable pageable);
     Page<Restaurant> findByIsActiveTrue(Pageable pageable);
     
+    Page<Restaurant> findByIsActiveTrueAndAdminSuspendedFalse(Pageable pageable);
+    Page<Restaurant> findByCityIgnoreCaseAndIsActiveTrueAndAdminSuspendedFalse(String city, Pageable pageable);
+    
     @Query("""
         select r from Restaurant r
         where lower(r.name) like lower(concat('%', :q, '%'))

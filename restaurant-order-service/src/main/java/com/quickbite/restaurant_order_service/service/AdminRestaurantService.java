@@ -26,7 +26,22 @@ public class AdminRestaurantService {
     private final OrderRepository orderRepository;
 
     private record Counts(long orders, long delivered) {}
+    
+    @Transactional
+    public void setSuspended(UUID restaurantId, boolean suspended) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found"));
+        restaurant.setAdminSuspended(suspended);
+        restaurantRepository.save(restaurant);
+    }
 
+    @Transactional
+    public void setOwnerSuspended(UUID ownerId, boolean suspended) {
+        List<Restaurant> restaurants = restaurantRepository.findByOwnerId(ownerId);
+        restaurants.forEach(restaurant -> restaurant.setAdminSuspended(suspended));
+        restaurantRepository.saveAll(restaurants);
+    }
+    
     @Transactional(readOnly = true)
     public PageResponse<AdminRestaurantResponse> list(String q, int page, int size) {
         String term = (q == null) ? "" : q.trim();
@@ -54,7 +69,7 @@ public class AdminRestaurantService {
                     return new AdminRestaurantResponse(
                             r.getId(), r.getName(), r.getOwnerId(), r.getCity(),
                             r.getCuisineType(), r.getRestaurantType().name(),
-                            r.isOpen(), r.isActive(), r.getCreatedAt(),
+                            r.isOpen(), r.isActive(), r.isAdminSuspended(), r.getCreatedAt(),
                             c.orders(), c.delivered());
                 })
                 .toList();
