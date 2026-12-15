@@ -21,6 +21,7 @@ CREATE TABLE restaurants (
     closing_time    TIME,
     is_open         BOOLEAN NOT NULL DEFAULT true,
     is_active       BOOLEAN NOT NULL DEFAULT true,
+    admin_suspended BOOLEAN NOT NULL DEFAULT false,
     image_url VARCHAR(500),
     created_at      TIMESTAMP NOT NULL DEFAULT now(),
     updated_at      TIMESTAMP NOT NULL DEFAULT now()

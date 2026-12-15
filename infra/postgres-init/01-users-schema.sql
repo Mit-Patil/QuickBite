@@ -10,6 +10,7 @@ CREATE TABLE users (
     full_name       VARCHAR(150) NOT NULL,
     phone           VARCHAR(20),
     role            VARCHAR(30) NOT NULL CHECK (role IN ('CUSTOMER', 'RESTAURANT_OWNER', 'DELIVERY_PARTNER', 'ADMIN')),
+    is_active BOOLEAN NOT NULL DEFAULT true,
     created_at      TIMESTAMP NOT NULL DEFAULT now(),
     updated_at      TIMESTAMP NOT NULL DEFAULT now()
 );
