@@ -1914,3 +1914,43 @@ Owner and customer order history with filters, a month picker, paging and a summ
 
 ### Interview line
 "I containerised a five-service system with one compose file, wrote init scripts that create the schemas and demo data on an empty volume, and proved it by starting a second compose project with fresh volumes while my development data stayed untouched."
+
+## Session 71 — 11–15 Dec 2026: Order history and customer cancel, deactivation of restaurants and users, kept sign-in, rider GPS and maps
+
+### Goal
+Give owners and customers a proper order history with summaries, let customers cancel, let owners and admins take restaurants and users offline without deleting history, keep people signed in while their token is valid, and give the rider a real map and a real GPS mode.
+
+### What was built / changed
+- restaurant-order-service: OrderHistoryService with active and history endpoints for owners and customers (month, tab, paging and a summary from GROUP BY queries), a customer cancel that reuses the existing refund and event logic, GST shown separately from the restaurant's sales, restaurant deactivate (owner) and suspend (admin) with a listed rule of active and not suspended.
+- user-service: users.is_active, admin activate and deactivate with self and admin safeguards, a login refusal, an account check in JwtAuthFilter and a light /session endpoint.
+- infra init scripts: the two new columns (restaurants.admin_suspended and users.is_active), the only schema changes since the first scripts.
+- quickbite-frontend: shared HistoryView, RankList, ConfirmButton, CancelOrderButton and DialogProvider; rewritten owner and customer order pages; deactivate and suspend controls on the owner dashboard and the admin Restaurants and Users pages; token expiry handling, a one-minute account check and a direct redirect for signed-in people; a rewritten rider home with Demo trip and Live GPS, remembered position and a map.
+- delivery-matching-service: the offer now carries the pickup name and coordinates, and the rider's offer card shows a pickup map.
+- Order tracking panel redesigned with a live status pill, a bordered map box and a legend; the admin dashboard shows Top riders beside the rider chart; dates in the admin lists show the day only.
+
+### Bugs found by testing and fixes
+- A suspension overwrote the owner's own deactivation, so a restored restaurant went live again; the two flags are now independent and customers see a restaurant only when it is active and not suspended.
+- Admin buttons updated only after a refresh because the list hook had no refresh function; added.
+- A dialog hook placed at module level crashed the whole app, and one placed inside a handler threw React error 321 on click; hooks now sit at the top of the component.
+- A banned user stayed in the app for up to five minutes; the check runs every minute, on tab focus, and against a lightweight endpoint, and the login page says why they were signed out.
+- A rider's simulated position restarted from the start after a ban and unban; the position, mode and online state are kept per rider for the tab.
+
+### Verified
+- Owner summary for November equals SQL (66 received, 32 delivered, 34 cancelled, sales 2650.00), the tabs and paging match their counts, bad inputs return 400, other roles 403.
+- Customer cancel: 409 for delivered and preparing orders, 200 for a confirmed one with the reason shown to the owner, card payment refunded.
+- Restaurant suspend, restore and owner deactivation; user deactivation with the login message, an immediate 403 for the old token on the user service, self-protection, and an owner's restaurants following the owner.
+- Every screen at desktop and phone width; the rider demo trip with the map; the sign-in persistence.
+
+### Known limitations
+- Only the user service rejects a deactivated user's token at once; the other services accept it until it expires and the browser signs the user out within a minute. Immediate revocation everywhere needs short-lived tokens with a refresh token or a deny-list fed by a Kafka event.
+- The No partner found and Not accepted tabs match the cancellation reason text; a cancelled_by column would be cleaner.
+- A COD order cancelled after acceptance shows its payment as REFUNDED; the menu of a deactivated restaurant is readable by direct URL; no reason is stored for a ban.
+- Live GPS needs HTTPS and a phone and was not tested on a device; the demo trip stops on a hard refresh and stalls in a background tab; payments do not store the method label.
+- Data loading lives in effects in each page, so the advisory React-Compiler lint rules are off.
+- Earlier limitations from Sessions 46-70 still apply.
+
+### Next
+Deploy with Docker Compose behind HTTPS, rehearse the demo, then the README and demo script.
+
+### Interview line
+"A deactivated user's token is still a valid signature, so I made the user service check the account on every request, the browser verify it every minute, and I documented that revoking everywhere needs short-lived tokens or a deny-list."
