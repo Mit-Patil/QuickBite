@@ -108,7 +108,8 @@ async function findRider({ orderId, restaurantId }, { isRetry = false } = {}) {
   for (const { partnerId, distanceKm } of untried) {
     if (!(await locationService.claimPartner(partnerId, orderId))) continue;
 
-    const created = await offerStore.createOffer(orderId, partnerId, distanceKm, restaurantId, name);
+    const created = await offerStore.createOffer(orderId, partnerId, distanceKm, restaurantId, name, latitude, longitude);
+
     if (!created) {
       await locationService.releasePartner(partnerId, orderId);
       return;
@@ -130,6 +131,9 @@ async function getCurrentOffer(partnerId) {
     orderId,
     distanceKm: offer.distanceKm,
     secondsLeft: Math.max(0, Math.round((offer.expiresAt - Date.now()) / 1000)),
+    restaurantName: offer.restaurantName,
+    restaurantLatitude: offer.restaurantLatitude,
+    restaurantLongitude: offer.restaurantLongitude,
   };
 }
 

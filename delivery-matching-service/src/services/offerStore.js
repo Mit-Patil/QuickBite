@@ -21,7 +21,7 @@ redis.defineCommand('takeOffer', {
   `,
 });
 
-async function createOffer(orderId, partnerId, distanceKm, restaurantId, restaurantName) {
+async function createOffer(orderId, partnerId, distanceKm, restaurantId, restaurantName, latitude, longitude) {
   const created = await redis.hsetnx(offerKey(orderId), 'partnerId', partnerId);
   if (created !== 1) return false;
 
@@ -33,6 +33,8 @@ async function createOffer(orderId, partnerId, distanceKm, restaurantId, restaur
       'distanceKm', distanceKm,
       'restaurantId', restaurantId,
       'restaurantName', restaurantName || '',
+      'restaurantLatitude', latitude,
+      'restaurantLongitude', longitude,
       'expiresAt', expiresAt
     )
     .zadd(EXPIRY_KEY, expiresAt, orderId)
@@ -58,6 +60,9 @@ async function hasOffer(orderId) {
   return (await redis.exists(offerKey(orderId))) === 1;
 }
 
+// an offer created before this change has no coordinates, so a missing value becomes null
+const numberOrNull = (value) => (value === undefined || value === '' ? null : Number(value));
+
 async function getOffer(orderId) {
   const o = await redis.hgetall(offerKey(orderId));
   if (!o.partnerId) return null;
@@ -65,10 +70,12 @@ async function getOffer(orderId) {
     partnerId: o.partnerId,
     distanceKm: parseFloat(o.distanceKm),
     restaurantId: o.restaurantId,
+    restaurantName: o.restaurantName || null,
+    restaurantLatitude: numberOrNull(o.restaurantLatitude),
+    restaurantLongitude: numberOrNull(o.restaurantLongitude),
     expiresAt: Number(o.expiresAt),
   };
 }
-
 async function triedPartners(orderId) {
   return redis.smembers(triedKey(orderId));
 }
