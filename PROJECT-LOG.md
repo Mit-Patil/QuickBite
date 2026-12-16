@@ -1954,3 +1954,36 @@ Deploy with Docker Compose behind HTTPS, rehearse the demo, then the README and 
 
 ### Interview line
 "A deactivated user's token is still a valid signature, so I made the user service check the account on every request, the browser verify it every minute, and I documented that revoking everywhere needs short-lived tokens or a deny-list."
+
+## Session 72 — 16 Dec 2026: Public demo link through ngrok and mobile fixes
+
+### Goal
+Make the app usable from any phone over the internet for the demo, without breaking the normal localhost setup.
+
+### What was built / changed
+- infra: docker-compose.tunnel.yml, an optional override that builds the frontend with same-origin service URLs, mounts the tunnel nginx config and allows PUBLIC_URL on the notification service; PUBLIC_URL added to .env.example.
+- quickbite-frontend: nginx.tunnel.conf forwards the API paths and the /ws socket to the services, so one HTTPS address serves the whole app; LiveProvider builds the socket URL from either a relative or a full service URL.
+- quickbite-frontend: the rider's Google Maps link now sends the rider position as the start point; the file picker and the menu item edit page fit phone screens.
+
+### Bugs found by testing and fixes
+- Google Maps started the route from the wrong place because the link had no origin; the rider position is now sent.
+- The file picker ran off the screen on phones and made the menu item page scroll sideways; the photo and picker now stack on narrow screens.
+- A custom ngrok name showed as offline; the free plan only serves the assigned dev domain.
+
+### Verified
+- Through the proxy on localhost, /api/users/me, /api/admin/restaurants and /api/admin/orders/stats returned 200, and an order was delivered with the rider map.
+- On a phone through ngrok: order status, rider location on the customer page, demo trip and Live GPS.
+- The edit pages fit the phone screen.
+
+### Known limitations
+- The public link works only while the laptop, Docker and ngrok are running, and the free plan shows a warning page to visitors.
+- The delivery map once appeared only after a refresh; the cause is not yet known.
+- Demo accounts use simple passwords and there is no change password screen, so the tunnel runs only during a demo.
+- No password reset, email verification, delivery OTP or order notifications, and an accepted delivery is not reassigned if the rider stays idle.
+- Earlier limitations still apply; Live GPS has now been tried on a phone, with only a small movement.
+
+### Next
+Demo on 17 Dec, then the README, demo video, showcase page and change password.
+
+### Interview line
+"I put nginx in front of my services so one HTTPS address serves the UI, the APIs and the WebSocket, and kept it in a Compose override so local development stayed unchanged."
