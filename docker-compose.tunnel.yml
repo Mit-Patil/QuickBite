@@ -1,0 +1,15 @@
+services:
+  notification-service:
+    environment:
+      ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,${PUBLIC_URL}
+
+  frontend:
+    build:
+      args:
+        VITE_USER_SERVICE_URL: /
+        VITE_ORDER_SERVICE_URL: /
+        VITE_PAYMENT_SERVICE_URL: /
+        VITE_DELIVERY_SERVICE_URL: /
+        VITE_NOTIFICATION_SERVICE_URL: /
+    volumes:
+      - ./quickbite-frontend/nginx.tunnel.conf:/etc/nginx/conf.d/default.conf:ro
