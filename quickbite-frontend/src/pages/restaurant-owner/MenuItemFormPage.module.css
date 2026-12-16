@@ -30,10 +30,11 @@
   .fieldRow { flex-direction: column; gap: 0; }
 }
 
-.layout { display: grid; gap: 24px; align-items: start; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
 
 @media (min-width: 900px) {
-  .layout { grid-template-columns: 260px 1fr; }
+  .layout { grid-template-columns: 260px minmax(0, 1fr); }
   .sidebar { position: sticky; top: 84px; }
 }
 
@@ -92,3 +93,5 @@
 .sidebarStats strong { color: var(--color-text); }
 
 .main { min-width: 0; }
+
+.wrapper { width: 100%; max-width: 100%; min-width: 0; }
